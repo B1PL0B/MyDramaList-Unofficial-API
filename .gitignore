@@ -1,19 +1,23 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
+*$py.class
 *.so
-*.egg
-*.egg-info/
-dist/
+.Python
 build/
+dist/
+*.egg-info/
 .eggs/
 
 # Virtual environments
 .venv/
 venv/
 env/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
 
 # IDE
 .vscode/
