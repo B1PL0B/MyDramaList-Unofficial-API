@@ -181,7 +181,8 @@ Cache defaults: search/people-search 5m, details/cast/person 6h, episodes/review
 ```
 project_root/
 ├── main.py              # FastAPI routes, cache layer, error handlers
-├── scraper.py           # Upstream fetching (limiter/retries) + parsers
+├── scraper.py           # Upstream fetching (limiter/retries) + API methods
+├── parsers.py           # HTML parsers (fixture-testable, no network)
 ├── models.py            # Pydantic response models
 ├── cache.py             # TTL cache (stampede-safe, stale-if-error)
 ├── validation.py        # Input patterns/validators
