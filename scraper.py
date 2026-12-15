@@ -283,6 +283,17 @@ def _raise_upstream(status_code: int, url: str) -> None:
     if it returns an exception instance we raise that, otherwise we raise a
     ScraperError carrying the status.
     """
+    # MyDramaList answers an unknown drama/people/list id with HTTP 500
+    # (verified live 2026-12-15), not 404. Map that specific case to a
+    # proper 404; a 500 anywhere else stays an upstream error.
+    if status_code == 500:
+        path = urlparse(url).path.strip("/")
+        if re.match(r"^(\d+-|people/\d+|list/)", path):
+            raise ScraperError(
+                404,
+                "not_found",
+                "The requested resource was not found on MyDramaList.",
+            )
     result: Any = None
     last_type_error: Optional[TypeError] = None
     for args in ((status_code,), (status_code, url)):
@@ -527,6 +538,7 @@ class MyDramaListScraper:
         results = all_results[:limit]
         return {
             "results": results,
+            "query": query,
             "total": len(results),
             "page": page,
             "limit": limit,
@@ -550,6 +562,7 @@ class MyDramaListScraper:
         results = parse_people_search(soup)[:limit]
         return {
             "results": results,
+            "query": query,
             "total": len(results),
             "page": page,
             "limit": limit,
@@ -857,6 +870,7 @@ class MyDramaListScraper:
         soup, final_url = await self._fetch(photos_url)
         _verify_canonical(soup, final_url, _id_from_slug(people_id) or people_id, "people")
         data = parse_person_photos(soup, people_id, limit)
+        data["limit"] = limit
         data["url"] = final_url or photos_url
         data["fetched_at"] = _now_iso()
         return data
