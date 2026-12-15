@@ -318,10 +318,15 @@ async def cached(
     response.headers["X-Cache"] = "HIT" if hit else "MISS"
     response.headers["X-Cache-Age"] = str(int(age))
     visibility = "private" if API_KEY else "public"
-    response.headers["Cache-Control"] = (
+    cache_control = (
         f"{visibility}, s-maxage={int(ttl)}, "
         f"stale-while-revalidate={int(ttl // 2)}"
     )
+    response.headers["Cache-Control"] = cache_control
+    # Vercel's CDN honours these even when it rewrites Cache-Control on
+    # function responses (observed live: s-maxage was stripped).
+    response.headers["CDN-Cache-Control"] = cache_control
+    response.headers["Vercel-CDN-Cache-Control"] = cache_control
     return data
 
 
