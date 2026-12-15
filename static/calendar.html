@@ -349,6 +349,18 @@
     </footer>
 
     <script>
+        // Escape scraped/API content before injecting it via innerHTML.
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+        // Optional API key set on the docs page (sessionStorage only).
+        function apiHeaders() {
+            const key = sessionStorage.getItem('mdl_api_key');
+            return key ? { 'x-api-key': key } : {};
+        }
+
         const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
         let calendarData = null;
         let currentDay = new Date().toLocaleDateString('en-US', { weekday: 'long' });
@@ -598,12 +610,12 @@
             dramaGrid.classList.remove('hidden');
 
             dramaGrid.innerHTML = dramas.map(drama => `
-                <a href="${drama.url}" target="_blank" rel="noopener noreferrer" 
+                <a href="${escapeHtml(drama.url)}" target="_blank" rel="noopener noreferrer" 
                    class="drama-card group flex flex-col bg-slate-900 border border-slate-800 rounded-xl overflow-hidden hover:border-cyan-500/50 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1 transition-all duration-300">
                     
                     <div class="drama-poster-container">
                         ${drama.image ? 
-                            `<img src="${upgradeImageUrl(drama.image)}" alt="${drama.title}" loading="lazy" />` : 
+                            `<img src="${escapeHtml(upgradeImageUrl(drama.image))}" alt="${escapeHtml(drama.title)}" loading="lazy" />` : 
                             `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#1e293b;" class="text-slate-600">
                                 <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -613,22 +625,22 @@
                         
                         ${drama.air_time ? 
                             `<div class="absolute top-2 right-2 bg-slate-900/80 backdrop-blur text-cyan-300 text-xs px-2.5 py-1 rounded-full font-medium border border-slate-700/50">
-                                ${drama.air_time}
+                                ${escapeHtml(drama.air_time)}
                             </div>` : ''
                         }
                         
                         ${drama.rating ? 
                             `<div class="absolute bottom-2 left-2 bg-slate-900/80 backdrop-blur text-amber-400 text-xs px-2 py-1 rounded-md font-bold flex items-center gap-1 border border-amber-500/20">
-                                ⭐ ${drama.rating}
+                                ⭐ ${escapeHtml(drama.rating)}
                             </div>` : ''
                         }
                     </div>
                     
                     <div class="p-4 flex flex-col flex-1">
-                        <h3 class="font-bold text-white leading-tight mb-2 group-hover:text-cyan-400 transition-colors line-clamp-2">${drama.title}</h3>
+                        <h3 class="font-bold text-white leading-tight mb-2 group-hover:text-cyan-400 transition-colors line-clamp-2">${escapeHtml(drama.title)}</h3>
                         <div class="mt-auto space-y-1">
-                            ${drama.episode ? `<div class="text-cyan-400 text-xs font-medium">${drama.episode}</div>` : ''}
-                            ${drama.network ? `<div class="text-slate-500 text-xs truncate" title="${drama.network}">${drama.network}</div>` : ''}
+                            ${drama.episode ? `<div class="text-cyan-400 text-xs font-medium">${escapeHtml(drama.episode)}</div>` : ''}
+                            ${drama.network ? `<div class="text-slate-500 text-xs truncate" title="${escapeHtml(drama.network)}">${escapeHtml(drama.network)}</div>` : ''}
                         </div>
                     </div>
                 </a>
@@ -671,7 +683,7 @@
                         cacheBadge.innerHTML = `<span class="text-slate-400">●</span> <span class="text-slate-400">Cached (${ageMins}m ago)</span>`;
                     }
                 } else {
-                    const res = await fetch('/api/calendar');
+                    const res = await fetch('/api/calendar', { headers: apiHeaders() });
                     if (!res.ok) throw new Error('API response not OK');
                     
                     data = await res.json();
