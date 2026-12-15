@@ -218,7 +218,7 @@
                                         </div>
                                         <div>
                                             <h4 class="font-semibold text-white text-sm">Comprehensive API</h4>
-                                            <p class="text-slate-400 text-sm">11 endpoints covering search, details, cast, episodes (n, all), reviews, people, and user lists.</p>
+                                            <p class="text-slate-400 text-sm">20 endpoints covering search (titles + people, with filters), details, cast, episodes (n, all), reviews, recommendations, people + photos, seasonal, lists, watchlists, calendar, top airing, birthdays, and news.</p>
                                         </div>
                                     </div>
                                     <div class="flex items-start gap-3">
@@ -242,7 +242,7 @@
                                         </div>
                                         <div>
                                             <h4 class="font-semibold text-white text-sm">Respectful Rate Limiting</h4>
-                                            <p class="text-slate-400 text-sm">A built-in 1-second delay per request protects the source website.</p>
+                                            <p class="text-slate-400 text-sm">A shared upstream rate limiter plus per-endpoint caching protects the source website and keeps responses fast.</p>
                                         </div>
                                     </div>
                                     <div class="flex items-start gap-3">
@@ -437,6 +437,10 @@ vercel --prod</code></pre>
         <!-- API Endpoints Section -->
         <section id="api-endpoints" class="mt-24">
             <h2 class="text-3xl font-bold text-white text-center">API Endpoints</h2>
+            <div class="mt-6 max-w-md mx-auto">
+                <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase" for="api-key-input">API Key (only if this deployment requires one)</label>
+                <input type="password" id="api-key-input" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-md py-2 px-3 text-sm text-white placeholder-slate-500 focus:ring-1 focus:ring-cyan-500 outline-none transition" placeholder="x-api-key value — kept in this tab session only" />
+            </div>
             <div class="mt-12 space-y-8">
                 <!-- Endpoint cards will be injected here -->
             </div>
@@ -462,6 +466,29 @@ vercel --prod</code></pre>
             // Use the window's origin as the base URL for API requests.
             const apiUrl = window.location.origin;
 
+            // Escape scraped/API content before injecting it via innerHTML.
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[ch]));
+            }
+
+            // Optional API key (only needed when the deployment sets MDL_API_KEY).
+            // Stored in sessionStorage only — never persisted beyond the tab session.
+            function apiHeaders() {
+                const key = sessionStorage.getItem('mdl_api_key');
+                return key ? { 'x-api-key': key } : {};
+            }
+            const apiKeyInput = document.getElementById('api-key-input');
+            if (apiKeyInput) {
+                apiKeyInput.value = sessionStorage.getItem('mdl_api_key') || '';
+                apiKeyInput.addEventListener('change', () => {
+                    const v = apiKeyInput.value.trim();
+                    if (v) sessionStorage.setItem('mdl_api_key', v);
+                    else sessionStorage.removeItem('mdl_api_key');
+                });
+            }
+
             // Dynamically set the displayed base URL in the hero section.
             const baseUrlDisplay = document.getElementById('base-url-display');
             if (baseUrlDisplay) {
@@ -483,7 +510,12 @@ vercel --prod</code></pre>
                 { id: 'seasonal', title: 'Get Seasonal Dramas', method: 'GET', path: '/api/seasonal/{param}', description: 'Get top dramas for a specific year and quarter (1-4). Format: {year}/{quarter}.', param_placeholder: '2023/4' },
                 { id: 'list', title: 'Get Drama List', method: 'GET', path: '/api/list/{param}', description: 'Get items from a user-created public list by its ID.', param_placeholder: '19BvZ0eL' },
                 { id: 'dramalist', title: 'Get User Watchlist', method: 'GET', path: '/api/dramalist/{param}', description: 'Get the public watchlist for a specific user.', param_placeholder: '9324969' },
-                { id: 'calendar', title: 'Get Airing Calendar', method: 'GET', path: '/api/calendar', description: 'Get currently airing dramas grouped by day of the week (Monday–Sunday).', param_placeholder: '' },
+                { id: 'calendar', title: 'Get Airing Calendar', method: 'GET', path: '/api/calendar', description: 'Get currently airing dramas grouped by day of the week (Monday–Sunday), with the date for each day.', param_placeholder: '' },
+                { id: 'people_search', title: 'Search People', method: 'GET', path: '/api/search/people/{param}', description: 'Search actors, directors and other people by name.', param_placeholder: 'song kang' },
+                { id: 'people_photos', title: 'Get Person Photos', method: 'GET', path: '/api/people/{param}/photos', description: 'Full-size photos from a person\'s gallery (limit query param, max 60).', param_placeholder: '14472-song-kang' },
+                { id: 'top_airing', title: 'Top Airing Shows', method: 'GET', path: '/api/top-airing', description: 'Currently top airing shows from the MyDramaList homepage, with rating and watcher counts.', param_placeholder: '' },
+                { id: 'birthdays', title: 'Today\'s Birthdays', method: 'GET', path: '/api/birthdays', description: 'People celebrating a birthday today, from the MyDramaList homepage.', param_placeholder: '' },
+                { id: 'news', title: 'Latest News', method: 'GET', path: '/api/news', description: 'Latest MyDramaList news and editorial articles.', param_placeholder: '' },
                 { id: 'health', title: 'Health Check', method: 'GET', path: '/api/health', description: 'A simple health check endpoint to verify API status.', param_placeholder: '' },
             ];
             
@@ -495,9 +527,9 @@ vercel --prod</code></pre>
                         <div>
                              <div class="flex items-center gap-4 mb-1">
                                  <span class="bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-bold text-xs font-mono px-2.5 py-1 rounded-full">${ep.method}</span>
-                                 <h3 class="text-xl font-semibold text-white !my-0">${ep.title}</h3>
+                                 <h3 class="text-xl font-semibold text-white !my-0">${escapeHtml(ep.title)}</h3>
                              </div>
-                             <p class="text-slate-400 text-sm mt-2 mb-4">${ep.description}</p>
+                             <p class="text-slate-400 text-sm mt-2 mb-4">${escapeHtml(ep.description)}</p>
                              <code class="text-slate-400 text-sm">${ep.path}</code>
                         </div>
                         <div class="mt-4 md:mt-0 flex-shrink-0">
@@ -684,7 +716,7 @@ vercel --prod</code></pre>
                     const startTime = Date.now();
                     
                     try {
-                        const response = await fetch(fullUrl);
+                        const response = await fetch(fullUrl, { headers: apiHeaders() });
                         const data = await response.json();
                         const endTime = Date.now();
                         const responseTimeMs = endTime - startTime;
@@ -716,28 +748,28 @@ vercel --prod</code></pre>
                                 ${data.recommendations.map(rec => `
                                     <div class="rec-card">
                                         <div class="rec-img-container">
-                                            <img src="${rec.image || 'https://via.placeholder.com/300x450?text=No+Poster'}" class="rec-img" loading="lazy">
+                                            <img src="${escapeHtml(rec.image || 'https://via.placeholder.com/300x450?text=No+Poster')}" class="rec-img" loading="lazy">
                                             ${rec.rating ? `
                                             <div class="rec-rating">
                                                 <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                                                ${rec.rating}
+                                                ${escapeHtml(rec.rating)}
                                             </div>` : ''}
                                         </div>
                                         <div class="rec-info">
                                             <h3 class="rec-title">
-                                                <a href="${rec.url || '#'}" target="_blank" class="hover:text-cyan-400 transition-colors">
-                                                    ${rec.title} <span class="rec-year">(${rec.year || 'N/A'})</span>
+                                                <a href="${escapeHtml(rec.url || '#')}" target="_blank" class="hover:text-cyan-400 transition-colors">
+                                                    ${escapeHtml(rec.title)} <span class="rec-year">(${escapeHtml(rec.year || 'N/A')})</span>
                                                 </a>
                                             </h3>
                                             <div class="rec-reasons">
-                                                ${rec.reasons.map(r => `<div class="rec-reason">${r}</div>`).join('')}
+                                                ${rec.reasons.map(r => `<div class="rec-reason">${escapeHtml(r)}</div>`).join('')}
                                             </div>
                                         </div>
                                         <div class="rec-footer">
-                                            <div class="rec-by">Recommended by <span>${rec.recommended_by || 'Anonymous'}</span></div>
+                                            <div class="rec-by">Recommended by <span>${escapeHtml(rec.recommended_by || 'Anonymous')}</span></div>
                                             <div class="rec-votes">
                                                 <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>
-                                                ${rec.votes || '0'}
+                                                ${escapeHtml(rec.votes || '0')}
                                             </div>
                                         </div>
                                     </div>
@@ -749,17 +781,17 @@ vercel --prod</code></pre>
                             visualPreview.classList.remove('hidden');
                             visualContent.innerHTML = `
                                 <div class="flex gap-6 mt-2 p-4 bg-slate-800/50 border border-slate-700/50 rounded-xl">
-                                    ${data.image ? `<img src="${data.image}" alt="${data.title}" class="w-32 h-44 object-cover rounded-lg flex-shrink-0 border border-slate-700">` : `<div class="w-32 h-44 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0"><svg class="w-8 h-8 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg></div>`}
+                                    ${data.image ? `<img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}" class="w-32 h-44 object-cover rounded-lg flex-shrink-0 border border-slate-700">` : `<div class="w-32 h-44 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0"><svg class="w-8 h-8 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg></div>`}
                                     <div class="flex-1 min-w-0">
                                         <div class="flex items-center gap-2 mb-1">
-                                            <span class="text-xs font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full">Ep ${data.episode_number}</span>
-                                            ${data.season ? `<span class="text-xs text-slate-500">Season ${data.season}</span>` : ''}
-                                            ${data.rating ? `<span class="text-xs font-bold text-amber-400 ml-auto flex items-center gap-1">⭐ ${data.rating}</span>` : ''}
+                                            <span class="text-xs font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full">Ep ${escapeHtml(data.episode_number)}</span>
+                                            ${data.season ? `<span class="text-xs text-slate-500">Season ${escapeHtml(data.season)}</span>` : ''}
+                                            ${data.rating ? `<span class="text-xs font-bold text-amber-400 ml-auto flex items-center gap-1">⭐ ${escapeHtml(data.rating)}</span>` : ''}
                                         </div>
-                                        <h3 class="text-white font-bold text-base mb-1 leading-tight">${data.title}</h3>
-                                        ${data.air_date ? `<p class="text-xs text-slate-500 mb-3">📅 Aired: ${data.air_date}</p>` : ''}
-                                        <p class="text-slate-400 text-sm leading-relaxed line-clamp-4">${data.description || '<em class="text-slate-600">No description available.</em>'}</p>
-                                        ${data.url ? `<a href="${data.url}" target="_blank" class="inline-flex items-center gap-1 mt-3 text-xs text-cyan-400 hover:text-cyan-300 transition-colors font-medium">View on MDL →</a>` : ''}
+                                        <h3 class="text-white font-bold text-base mb-1 leading-tight">${escapeHtml(data.title)}</h3>
+                                        ${data.air_date ? `<p class="text-xs text-slate-500 mb-3">📅 Aired: ${escapeHtml(data.air_date)}</p>` : ''}
+                                        <p class="text-slate-400 text-sm leading-relaxed line-clamp-4">${data.description ? escapeHtml(data.description) : '<em class="text-slate-600">No description available.</em>'}</p>
+                                        ${data.url ? `<a href="${escapeHtml(data.url)}" target="_blank" class="inline-flex items-center gap-1 mt-3 text-xs text-cyan-400 hover:text-cyan-300 transition-colors font-medium">View on MDL →</a>` : ''}
                                     </div>
                                 </div>`;
 
@@ -770,15 +802,15 @@ vercel --prod</code></pre>
                                 <div class="mt-2 space-y-3">
                                     ${data.episodes.map(ep => `
                                     <div class="flex gap-4 p-3 bg-slate-800/50 border border-slate-700/50 rounded-xl hover:border-cyan-500/30 transition-colors">
-                                        ${ep.image ? `<img src="${ep.image}" alt="${ep.title}" class="w-16 h-24 object-cover rounded-md flex-shrink-0 border border-slate-700">` : `<div class="w-16 h-24 bg-slate-700 rounded-md flex items-center justify-center flex-shrink-0 text-slate-500 text-xs font-bold">${ep.episode_number}</div>`}
+                                        ${ep.image ? `<img src="${escapeHtml(ep.image)}" alt="${escapeHtml(ep.title)}" class="w-16 h-24 object-cover rounded-md flex-shrink-0 border border-slate-700">` : `<div class="w-16 h-24 bg-slate-700 rounded-md flex items-center justify-center flex-shrink-0 text-slate-500 text-xs font-bold">${escapeHtml(ep.episode_number)}</div>`}
                                         <div class="flex-1 min-w-0">
                                             <div class="flex items-center gap-2 mb-0.5">
-                                                <span class="text-xs font-bold text-cyan-400">Ep ${ep.episode_number}</span>
-                                                ${ep.rating ? `<span class="text-xs text-amber-400">⭐ ${ep.rating}</span>` : ''}
-                                                ${ep.air_date ? `<span class="text-xs text-slate-500 ml-auto">📅 ${ep.air_date}</span>` : ''}
+                                                <span class="text-xs font-bold text-cyan-400">Ep ${escapeHtml(ep.episode_number)}</span>
+                                                ${ep.rating ? `<span class="text-xs text-amber-400">⭐ ${escapeHtml(ep.rating)}</span>` : ''}
+                                                ${ep.air_date ? `<span class="text-xs text-slate-500 ml-auto">📅 ${escapeHtml(ep.air_date)}</span>` : ''}
                                             </div>
-                                            <p class="text-sm font-semibold text-white mb-1 truncate">${ep.title}</p>
-                                            <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">${ep.description || '<em class="text-slate-600">No description.</em>'}</p>
+                                            <p class="text-sm font-semibold text-white mb-1 truncate">${escapeHtml(ep.title)}</p>
+                                            <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">${ep.description ? escapeHtml(ep.description) : '<em class="text-slate-600">No description.</em>'}</p>
                                         </div>
                                     </div>`).join('')}
                                 </div>`;
