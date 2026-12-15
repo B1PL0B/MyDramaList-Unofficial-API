@@ -1,5 +1,5 @@
-fastapi==0.104.1
-uvicorn==0.24.0
-curl-cffi>=0.14.0
-beautifulsoup4==4.12.2
-python-multipart==0.0.6
+fastapi>=0.115,<1.0
+uvicorn>=0.32,<1.0
+curl-cffi>=0.14,<1.0
+beautifulsoup4>=4.12,<5.0
+pydantic>=2.9,<3.0
