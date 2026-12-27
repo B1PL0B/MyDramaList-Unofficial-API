@@ -1,637 +1,1310 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyDramaList Unofficial API — Docs &amp; Airing Calendar</title>
-<meta name="description" content="Interactive documentation and live airing calendar for the MyDramaList Unofficial API.">
-<script>
-/* Set theme before first paint: saved choice, else OS preference. */
-(function(){try{var t=localStorage.getItem('mdl_theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.classList.toggle('dark',t==='dark');document.documentElement.dataset.theme=t;}catch(e){}})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<style>
-/* shadcn/ui design tokens (zinc) */
-:root{
-  --background:#ffffff; --foreground:#09090b;
-  --card:#ffffff; --card-foreground:#09090b;
-  --popover:#ffffff; --popover-foreground:#09090b;
-  --primary:#18181b; --primary-foreground:#fafafa;
-  --secondary:#f4f4f5; --secondary-foreground:#18181b;
-  --muted:#f4f4f5; --muted-foreground:#71717a;
-  --accent:#f4f4f5; --accent-foreground:#18181b;
-  --destructive:#dc2626; --destructive-foreground:#fafafa;
-  --border:#e4e4e7; --input:#e4e4e7; --ring:#a1a1aa;
-  --radius:.625rem;
-  --brand:#7c3aed; --brand-soft:#f3efff;
-  --code-bg:#18181b; --code-fg:#e4e4e7;
-  --shadow:0 1px 2px rgb(0 0 0/.05);
-  --shadow-lg:0 10px 30px -12px rgb(0 0 0/.18);
-}
-.dark{
-  --background:#09090b; --foreground:#fafafa;
-  --card:#101012; --card-foreground:#fafafa;
-  --popover:#101012; --popover-foreground:#fafafa;
-  --primary:#fafafa; --primary-foreground:#18181b;
-  --secondary:#27272a; --secondary-foreground:#fafafa;
-  --muted:#1c1c1f; --muted-foreground:#a1a1aa;
-  --accent:#27272a; --accent-foreground:#fafafa;
-  --destructive:#ef4444; --destructive-foreground:#fafafa;
-  --border:#27272a; --input:#27272a; --ring:#52525b;
-  --brand:#a78bfa; --brand-soft:#221a3d;
-  --code-bg:#0c0c0e; --code-fg:#e4e4e7;
-  --shadow:0 1px 2px rgb(0 0 0/.4);
-  --shadow-lg:0 10px 30px -12px rgb(0 0 0/.6);
-}
-*{box-sizing:border-box;border-color:var(--border)}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--background);color:var(--foreground);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background-color .2s,color .2s}
-::selection{background:var(--brand);color:#fff}
-a{color:inherit}
-code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace}
-:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
-.lucide{width:16px;height:16px;flex:none}
-.hidden{display:none!important}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyDramaList Unofficial Scraper API Documentation</title>
+    <!-- Prevent theme flash -->
+    <script>
+        (function () {
+            const stored = localStorage.getItem('mdl_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS with shadcn/ui config -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        border: 'hsl(var(--border))',
+                        input: 'hsl(var(--input))',
+                        ring: 'hsl(var(--ring))',
+                        background: 'hsl(var(--background))',
+                        foreground: 'hsl(var(--foreground))',
+                        primary: {
+                            DEFAULT: 'hsl(var(--primary))',
+                            foreground: 'hsl(var(--primary-foreground))',
+                        },
+                        secondary: {
+                            DEFAULT: 'hsl(var(--secondary))',
+                            foreground: 'hsl(var(--secondary-foreground))',
+                        },
+                        destructive: {
+                            DEFAULT: 'hsl(var(--destructive))',
+                            foreground: 'hsl(var(--destructive-foreground))',
+                        },
+                        muted: {
+                            DEFAULT: 'hsl(var(--muted))',
+                            foreground: 'hsl(var(--muted-foreground))',
+                        },
+                        accent: {
+                            DEFAULT: 'hsl(var(--accent))',
+                            foreground: 'hsl(var(--accent-foreground))',
+                        },
+                        popover: {
+                            DEFAULT: 'hsl(var(--popover))',
+                            foreground: 'hsl(var(--popover-foreground))',
+                        },
+                        card: {
+                            DEFAULT: 'hsl(var(--card))',
+                            foreground: 'hsl(var(--card-foreground))',
+                        },
+                    },
+                    borderRadius: {
+                        lg: 'var(--radius)',
+                        md: 'calc(var(--radius) - 2px)',
+                        sm: 'calc(var(--radius) - 4px)',
+                    },
+                },
+            },
+        };
+    </script>
+    <!-- PrismJS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* shadcn/ui Zinc Theme Tokens */
+        :root {
+            --background: 0 0% 100%;
+            --foreground: 240 10% 3.9%;
+            --card: 0 0% 100%;
+            --card-foreground: 240 10% 3.9%;
+            --popover: 0 0% 100%;
+            --popover-foreground: 240 10% 3.9%;
+            --primary: 240 5.9% 10%;
+            --primary-foreground: 0 0% 98%;
+            --secondary: 240 4.8% 95.9%;
+            --secondary-foreground: 240 5.9% 10%;
+            --muted: 240 4.8% 95.9%;
+            --muted-foreground: 240 3.8% 46.1%;
+            --accent: 240 4.8% 95.9%;
+            --accent-foreground: 240 5.9% 10%;
+            --destructive: 0 84.2% 60.2%;
+            --destructive-foreground: 0 0% 98%;
+            --border: 240 5.9% 90%;
+            --input: 240 5.9% 90%;
+            --ring: 240 5.9% 10%;
+            --radius: 0.5rem;
+        }
 
-/* header */
-header.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--background) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-.topbar-in{max-width:1280px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:14px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
-.logo-mark{width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center}
-.logo-mark .lucide{width:18px;height:18px}
-.logo small{display:block;font-weight:500;color:var(--muted-foreground);font-size:11px;letter-spacing:0}
-nav.topnav{display:flex;gap:4px;margin-left:18px}
-nav.topnav a{padding:6px 12px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:500;color:var(--muted-foreground)}
-nav.topnav a:hover{background:var(--accent);color:var(--accent-foreground)}
-.spacer{flex:1}
+        .dark {
+            --background: 240 10% 3.9%;
+            --foreground: 0 0% 98%;
+            --card: 240 10% 3.9%;
+            --card-foreground: 0 0% 98%;
+            --popover: 240 10% 3.9%;
+            --popover-foreground: 0 0% 98%;
+            --primary: 0 0% 98%;
+            --primary-foreground: 240 5.9% 10%;
+            --secondary: 240 3.7% 15.9%;
+            --secondary-foreground: 0 0% 98%;
+            --muted: 240 3.7% 15.9%;
+            --muted-foreground: 240 5% 64.9%;
+            --accent: 240 3.7% 15.9%;
+            --accent-foreground: 0 0% 98%;
+            --destructive: 0 62.8% 30.6%;
+            --destructive-foreground: 0 0% 98%;
+            --border: 240 3.7% 15.9%;
+            --input: 240 3.7% 15.9%;
+            --ring: 240 4.9% 83.9%;
+        }
 
-/* buttons / badges / inputs (shadcn variants) */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid transparent;font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
-.btn:disabled{opacity:.5;pointer-events:none}
-.btn-default{background:var(--primary);color:var(--primary-foreground)}
-.btn-default:hover{opacity:.88}
-.btn-outline{background:var(--background);border-color:var(--input);color:var(--foreground);box-shadow:var(--shadow)}
-.btn-outline:hover{background:var(--accent);color:var(--accent-foreground)}
-.btn-ghost{background:transparent;color:var(--muted-foreground)}
-.btn-ghost:hover{background:var(--accent);color:var(--accent-foreground)}
-.btn-sm{height:32px;padding:0 10px;font-size:13px;border-radius:7px}
-.btn-icon{width:36px;padding:0}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid var(--border);font-size:12px;font-weight:600;line-height:1.5;background:var(--background)}
-.badge-secondary{background:var(--secondary);color:var(--secondary-foreground);border-color:transparent}
-.badge-brand{background:var(--brand-soft);color:var(--brand);border-color:transparent}
-.badge .lucide{width:12px;height:12px}
-.input{height:38px;width:100%;padding:0 12px;border:1px solid var(--input);border-radius:8px;background:var(--background);color:var(--foreground);font:400 14px Inter,sans-serif;box-shadow:var(--shadow)}
-.input::placeholder{color:var(--muted-foreground)}
-.input:focus{outline:2px solid var(--ring);outline-offset:1px}
-.label{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);box-shadow:var(--shadow)}
-.separator{height:1px;background:var(--border);border:0;margin:0}
-.alert{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card)}
-.alert-destructive{border-color:color-mix(in srgb,var(--destructive) 45%,transparent);color:var(--destructive)}
-.skeleton{border-radius:8px;background:var(--muted);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+        * { border-color: hsl(var(--border)); }
 
-/* layout */
-.layout{max-width:1280px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
-aside.sidebar{position:sticky;top:84px;align-self:start;padding:28px 0 40px;max-height:calc(100vh - 84px);overflow:auto}
-.side-title{font-size:13px;font-weight:600;margin:18px 0 6px}
-.side-title:first-child{margin-top:0}
-.side-link{display:flex;align-items:center;gap:8px;padding:5px 10px;margin:1px -10px;border-radius:7px;font-size:14px;color:var(--muted-foreground);text-decoration:none}
-.side-link:hover{background:var(--accent);color:var(--accent-foreground)}
-.side-link .lucide{width:15px;height:15px}
-main{padding:36px 0 80px;min-width:0}
-section{scroll-margin-top:84px}
-h1{font-size:clamp(30px,4.5vw,42px);line-height:1.12;letter-spacing:-.03em;margin:10px 0 12px;font-weight:800}
-h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px;font-weight:700;display:flex;align-items:center;gap:10px}
-h2 .lucide{width:22px;height:22px;color:var(--brand)}
-h3{font-size:16px;font-weight:600;margin:0}
-.lead{color:var(--muted-foreground);font-size:17px;max-width:68ch;margin:0 0 22px}
-.section-head{margin:52px 0 18px}
-.section-head p{color:var(--muted-foreground);margin:0;max-width:68ch}
-.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.pad{padding:20px}
-.feature .lucide{width:20px;height:20px;color:var(--brand)}
-.feature h3{margin:10px 0 4px}
-.feature p{margin:0;color:var(--muted-foreground);font-size:14px}
-pre.code{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;overflow:auto;font-size:13px;line-height:1.65;margin:0}
-.kbd-row{display:flex;gap:8px;align-items:stretch}
-.kbd-row .input{font-family:"JetBrains Mono",monospace;font-size:13px}
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            -webkit-font-smoothing: antialiased;
+        }
 
-/* endpoints */
-.endpoint{margin-bottom:14px;overflow:hidden}
-.endpoint-head{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.endpoint-head:hover{background:var(--accent)}
-.method{background:#16a34a;color:#fff;border-color:transparent;font-family:"JetBrains Mono",monospace}
-.dark .method{background:#22c55e;color:#052e16}
-.endpoint-path{font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:600;word-break:break-all}
-.endpoint-title{font-weight:600}
-.endpoint-desc{color:var(--muted-foreground);font-size:14px}
-.endpoint-body{border-top:1px solid var(--border);padding:18px;display:none}
-.endpoint.open .endpoint-body{display:block}
-.endpoint .chev{transition:transform .2s;color:var(--muted-foreground)}
-.endpoint.open .chev{transform:rotate(180deg)}
-.tester-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.tester-row .input{flex:1;min-width:170px}
-.resp-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
-.resp-pre{max-height:420px;white-space:pre-wrap;word-break:break-word}
-.status-ok{color:#16a34a}.status-err{color:var(--destructive)}
+        code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-/* tabs + filters */
-.tabs{display:inline-flex;gap:2px;padding:4px;background:var(--muted);border-radius:10px;flex-wrap:wrap}
-.tab{border:0;background:transparent;color:var(--muted-foreground);font:500 14px Inter,sans-serif;padding:6px 13px;border-radius:7px;cursor:pointer}
-.tab:hover{color:var(--foreground)}
-.tab[aria-selected="true"]{background:var(--background);color:var(--foreground);box-shadow:var(--shadow);font-weight:600}
-.chip{border:1px solid var(--input);background:var(--background);color:var(--muted-foreground);font:500 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer}
-.chip:hover{background:var(--accent);color:var(--accent-foreground)}
-.chip[aria-pressed="true"]{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
-.filter-group{margin-top:14px}
-.filter-group .label{color:var(--muted-foreground)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: hsl(var(--border));
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
 
-/* calendar cards */
-.cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px;margin-top:18px}
-.drama{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;transition:transform .18s,box-shadow .18s}
-.drama:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
-.poster{position:relative;aspect-ratio:2/3;background:var(--muted)}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.poster .noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted-foreground)}
-.poster .noimg .lucide{width:36px;height:36px}
-.poster .air{position:absolute;top:8px;right:8px;background:rgb(9 9 11/.78);color:#fff;backdrop-filter:blur(4px)}
-.poster .rate{position:absolute;bottom:8px;left:8px;background:rgb(9 9 11/.78);color:#fbbf24;backdrop-filter:blur(4px)}
-.drama-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
-.drama-title{font-weight:600;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.drama-meta{color:var(--muted-foreground);font-size:12.5px;display:flex;align-items:center;gap:5px}
-.drama-meta .lucide{width:13px;height:13px}
-.empty{padding:48px 20px;text-align:center;color:var(--muted-foreground)}
-.empty .lucide{width:36px;height:36px;margin:0 auto 10px;display:block}
-footer{border-top:1px solid var(--border);padding:26px 20px;color:var(--muted-foreground);font-size:13.5px}
-.footer-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#back-to-top{position:fixed;right:18px;bottom:18px;z-index:40;box-shadow:var(--shadow-lg)}
-@media(max-width:900px){
-  .layout{grid-template-columns:1fr;gap:0}
-  aside.sidebar{display:none}
-  nav.topnav{display:none}
-  .grid-2,.grid-3{grid-template-columns:1fr}
-  main{padding-top:24px}
-  .cal-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
-}
-</style>
+        .content-panel {
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, margin-top 0.3s ease;
+        }
+
+        .info-card {
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .info-card.active {
+            border-color: hsl(var(--foreground) / 0.35);
+            background-color: hsl(var(--muted) / 0.4);
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08);
+        }
+
+        /* Light & Dark Prism Syntax Highlighting */
+        pre[class*="language-"],
+        code[class*="language-"] {
+            text-shadow: none !important;
+            background: transparent !important;
+            color: hsl(var(--foreground)) !important;
+            font-family: 'JetBrains Mono', monospace !important;
+        }
+
+        .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #71717a; }
+        .token.punctuation { color: #52525b; }
+        .token.property, .token.tag, .token.constant, .token.symbol, .token.deleted { color: #0969da; }
+        .token.boolean, .token.number { color: #953800; }
+        .token.selector, .token.attr-name, .token.string, .token.char, .token.builtin, .token.inserted { color: #116329; }
+        .token.operator, .token.entity, .token.url, .token.variable { color: #24292f; }
+        .token.function, .token.class-name { color: #8250df; }
+        .token.keyword { color: #cf222e; }
+
+        .dark .token.comment, .dark .token.prolog, .dark .token.doctype, .dark .token.cdata { color: #71717a; }
+        .dark .token.punctuation { color: #a1a1aa; }
+        .dark .token.property, .dark .token.tag, .dark .token.constant, .dark .token.symbol, .dark .token.deleted { color: #79c0ff; }
+        .dark .token.boolean, .dark .token.number { color: #ffa657; }
+        .dark .token.selector, .dark .token.attr-name, .dark .token.string, .dark .token.char, .dark .token.builtin, .dark .token.inserted { color: #7ee787; }
+        .dark .token.operator, .dark .token.entity, .dark .token.url, .dark .token.variable { color: #e4e4e7; }
+        .dark .token.function, .dark .token.class-name { color: #d2a8ff; }
+        .dark .token.keyword { color: #ff7b72; }
+
+        .response-code {
+            line-height: 1.65 !important;
+            font-size: 0.75rem !important;
+        }
+
+        /* Visual Preview Recommendations Grid */
+        .rec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .rec-card {
+            background: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .rec-card:hover {
+            border-color: hsl(var(--foreground) / 0.25);
+            box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+        }
+        .rec-img-container {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+            background: hsl(var(--muted));
+        }
+        .rec-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.35s ease;
+        }
+        .rec-card:hover .rec-img { transform: scale(1.03); }
+        .rec-rating {
+            position: absolute;
+            top: 0.625rem;
+            right: 0.625rem;
+            background: hsl(var(--background) / 0.85);
+            backdrop-filter: blur(8px);
+            padding: 0.2rem 0.5rem;
+            border-radius: calc(var(--radius) - 2px);
+            color: #d97706;
+            font-weight: 600;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            border: 1px solid hsl(var(--border));
+        }
+        .dark .rec-rating { color: #fbbf24; }
+        .rec-info { padding: 1rem; flex: 1; }
+        .rec-title {
+            font-weight: 600;
+            color: hsl(var(--foreground));
+            line-height: 1.35;
+            font-size: 0.9375rem;
+            margin-bottom: 0.5rem;
+        }
+        .rec-year { color: hsl(var(--muted-foreground)); font-weight: 400; font-size: 0.8125rem; }
+        .rec-reasons {
+            margin-top: 0.75rem;
+            border-top: 1px solid hsl(var(--border));
+            padding-top: 0.75rem;
+        }
+        .rec-reason {
+            color: hsl(var(--muted-foreground));
+            font-size: 0.8125rem;
+            line-height: 1.5;
+            margin-bottom: 0.375rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .rec-reason::before {
+            content: '•';
+            color: hsl(var(--foreground) / 0.4);
+            font-weight: 700;
+        }
+        .rec-footer {
+            padding: 0.75rem 1rem;
+            background: hsl(var(--muted) / 0.4);
+            border-top: 1px solid hsl(var(--border));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .rec-by { font-size: 0.75rem; color: hsl(var(--muted-foreground)); }
+        .rec-by span { color: hsl(var(--foreground)); font-weight: 500; }
+        .rec-votes {
+            font-size: 0.75rem;
+            color: #e11d48;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 500;
+        }
+        .dark .rec-votes { color: #fb7185; }
+    
+        /* Currently airing calendar (merged) */
+        .cal-tabs{display:flex;gap:.375rem;overflow-x:auto;padding:.25rem;border:1px solid hsl(var(--border));border-radius:calc(var(--radius) + 2px);background:hsl(var(--muted)/.5);scrollbar-width:none}
+        .cal-tabs::-webkit-scrollbar{display:none}
+        .cal-tab{flex:1 0 auto;padding:.5rem .9rem;border-radius:var(--radius);font-size:.8125rem;font-weight:500;color:hsl(var(--muted-foreground));transition:all .15s;white-space:nowrap}
+        .cal-tab:hover{color:hsl(var(--foreground))}
+        .cal-tab[aria-selected="true"]{background:hsl(var(--background));color:hsl(var(--foreground));box-shadow:0 1px 2px rgb(0 0 0/.08)}
+        .cal-chip{display:inline-flex;align-items:center;padding:.3rem .7rem;border:1px solid hsl(var(--border));border-radius:999px;font-size:.75rem;font-weight:500;color:hsl(var(--muted-foreground));background:hsl(var(--background));transition:all .15s}
+        .cal-chip:hover{color:hsl(var(--foreground));border-color:hsl(var(--foreground)/.3)}
+        .cal-chip[aria-pressed="true"]{background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-color:hsl(var(--primary))}
+        .cal-badge{display:inline-flex;align-items:center;gap:.375rem;padding:.25rem .65rem;border-radius:999px;border:1px solid hsl(var(--border));background:hsl(var(--secondary));color:hsl(var(--secondary-foreground));font-size:.75rem;font-weight:500}
+        .cal-badge svg{width:.85rem;height:.85rem}
+        .drama-card{display:flex;flex-direction:column;border:1px solid hsl(var(--border));border-radius:calc(var(--radius) + 2px);background:hsl(var(--card));color:hsl(var(--card-foreground));overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.04);transition:all .2s}
+        .drama-card:hover{border-color:hsl(var(--foreground)/.25);transform:translateY(-2px);box-shadow:0 8px 20px rgb(0 0 0/.08)}
+        .drama-poster{position:relative;aspect-ratio:2/3;background:hsl(var(--muted));overflow:hidden}
+        .drama-poster img{width:100%;height:100%;object-fit:cover;display:block}
+        .drama-noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:hsl(var(--muted-foreground))}
+        .drama-noimg svg{width:2rem;height:2rem}
+        .drama-flag{position:absolute;display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .5rem;border-radius:999px;font-size:.6875rem;font-weight:600;background:hsl(var(--background)/.88);color:hsl(var(--foreground));border:1px solid hsl(var(--border));backdrop-filter:blur(4px)}
+        .drama-flag svg{width:.75rem;height:.75rem}
+        .drama-meta{display:flex;align-items:center;gap:.35rem;font-size:.75rem;color:hsl(var(--muted-foreground));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .drama-meta svg{width:.8rem;height:.8rem;flex-shrink:0}
+        .cal-skeleton{border-radius:var(--radius);background:hsl(var(--muted));animation:cal-pulse 1.6s ease-in-out infinite}
+        @keyframes cal-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+    </style>
 </head>
-<body>
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="logo" href="#top" aria-label="MyDramaList Unofficial API home">
-      <span class="logo-mark"><i data-lucide="clapperboard"></i></span>
-      <span>MDL API<small>Unofficial · Beta</small></span>
-    </a>
-    <nav class="topnav" aria-label="Primary">
-      <a href="#overview">Overview</a><a href="#endpoints">Endpoints</a>
-      <a href="#calendar">Calendar</a><a href="#setup">Setup</a>
-    </nav>
-    <div class="spacer"></div>
-    <a class="btn btn-ghost btn-sm" href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" rel="noopener"><i data-lucide="github"></i>GitHub</a>
-    <button id="theme-toggle" class="btn btn-outline btn-icon" type="button" aria-label="Toggle light and dark mode" title="Toggle theme">
-      <i data-lucide="sun" id="icon-sun"></i><i data-lucide="moon" id="icon-moon" class="hidden"></i>
-    </button>
-  </div>
-</header>
 
-<div class="layout" id="top">
-<aside class="sidebar" aria-label="Documentation">
-  <p class="side-title">Getting started</p>
-  <a class="side-link" href="#overview"><i data-lucide="book-open"></i>Overview</a>
-  <a class="side-link" href="#quick-start"><i data-lucide="rocket"></i>Quick start</a>
-  <a class="side-link" href="#calendar"><i data-lucide="calendar-days"></i>Airing calendar</a>
-  <a class="side-link" href="#setup"><i data-lucide="terminal"></i>Setup &amp; deployment</a>
-  <p class="side-title">Endpoints</p>
-  <div id="side-endpoints"></div>
-</aside>
+<body class="bg-background text-foreground min-h-screen flex flex-col">
 
-<main>
-<section id="overview">
-  <div class="hero-badges">
-    <span class="badge badge-brand"><i data-lucide="sparkles"></i>v1.2.0-beta</span>
-    <span class="badge badge-secondary">19 endpoints</span>
-    <span class="badge badge-secondary">FastAPI</span>
-    <span class="badge badge-secondary">Serverless on Vercel</span>
-  </div>
-  <h1>MyDramaList data, as a clean JSON API.</h1>
-  <p class="lead">Search titles and people, pull drama details, cast, episodes, reviews and recommendations, and browse what is airing this week — every endpoint below can be tried live, right from this page.</p>
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <nav class="container mx-auto px-4 sm:px-6 h-14 flex justify-between items-center max-w-6xl">
+            <a href="/static/index.html" class="flex items-center gap-2.5 group">
+                <div class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-sm">
+                    <i data-lucide="link-2" class="w-4 h-4"></i>
+                </div>
+                <span class="font-semibold text-sm sm:text-base tracking-tight text-foreground">MyDramaList API</span>
+            </a>
 
-  <div class="grid-3">
-    <div class="card pad feature"><i data-lucide="badge-check"></i><h3>Verified responses</h3><p>The returned page's canonical ID is checked against your request — a bad slug returns 404 instead of the wrong title.</p></div>
-    <div class="card pad feature"><i data-lucide="database-zap"></i><h3>Cached &amp; rate-limited</h3><p>TTL cache with stale-if-error, <code>X-Cache</code> headers, and a shared upstream limiter that honours <code>Retry-After</code>.</p></div>
-    <div class="card pad feature"><i data-lucide="braces"></i><h3>Typed JSON</h3><p>Pydantic response models, numeric <code>*_value</code> fields, pagination, and one consistent error envelope.</p></div>
-  </div>
-</section>
+            <div class="flex items-center gap-1 sm:gap-2">
+                <a href="/static/index.html" class="px-3 py-1.5 rounded-md text-sm font-medium bg-accent text-accent-foreground transition-colors">
+                    API Docs
+                </a>
+                <a href="#calendar" class="px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors">
+                    Calendar
+                </a>
 
-<section id="quick-start">
-  <div class="section-head"><h2><i data-lucide="rocket"></i>Quick start</h2>
-  <p>Point your client at this deployment's base URL. Slugs use the <code>{id}-{name}</code> format — search first if you only have a title.</p></div>
-  <div class="grid-2">
-    <div class="card pad">
-      <label class="label" for="base-url-display"><i data-lucide="globe"></i>Base URL</label>
-      <div class="kbd-row">
-        <input class="input" id="base-url-display" readonly value="">
-        <button class="btn btn-outline" type="button" id="copy-base"><i data-lucide="copy"></i>Copy</button>
-      </div>
-      <p style="color:var(--muted-foreground);font-size:13.5px;margin:12px 0 0">Example: <code id="example-url">/api/search/q/my%20demon</code></p>
-    </div>
-    <div class="card pad">
-      <label class="label" for="api-key-input"><i data-lucide="key-round"></i>API key <span class="badge badge-secondary">optional</span></label>
-      <input class="input" id="api-key-input" type="password" autocomplete="off" placeholder="Sent as x-api-key header">
-      <p style="color:var(--muted-foreground);font-size:13.5px;margin:12px 0 0">Only needed when the deployment sets <code>MDL_API_KEY</code>. Stored in this tab's session only; the health endpoint stays open either way.</p>
-    </div>
-  </div>
-</section>
+                <div class="h-4 w-px bg-border mx-1 hidden sm:block"></div>
 
-<section id="endpoints">
-  <div class="section-head"><h2><i data-lucide="plug-zap"></i>API endpoints</h2>
-  <p>All 19 endpoints, each with a live tester. Expand one, fill in the parameter if it needs one, and send — the response, status, time and size appear inline.</p></div>
-  <div id="api-endpoints"></div>
-</section>
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" type="button" aria-label="Toggle theme"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
 
-<section id="calendar">
-  <div class="section-head"><h2><i data-lucide="calendar-days"></i>Currently airing</h2>
-  <p>This week's airing schedule from MyDramaList, grouped by day. Pick a day, narrow by country or type, and tap a poster to open it on MyDramaList.</p></div>
+                <!-- GitHub -->
+                <a href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" rel="noopener noreferrer" aria-label="GitHub"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i data-lucide="github" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </nav>
+    </header>
 
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
-    <span class="badge badge-secondary" id="total-badge"><i data-lucide="tv"></i>Loading…</span>
-    <span class="badge hidden" id="cache-badge"></span>
-    <span class="spacer"></span>
-    <button class="btn btn-outline btn-sm" type="button" id="cal-refresh"><i data-lucide="refresh-cw"></i>Refresh</button>
-  </div>
+    <main class="container mx-auto px-4 sm:px-6 py-12 lg:py-20 max-w-5xl flex-1">
+        <!-- Hero Section -->
+        <section class="text-center mb-16 lg:mb-20">
+            <div class="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs font-medium text-secondary-foreground mb-6">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-muted-foreground"></i>
+                <span>Unofficial REST Scraper API</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">
+                MyDramaList Unofficial API Docs
+            </h1>
+            <p class="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+                An unofficial, serverless web scraper for MyDramaList.com, designed for educational purposes and deployed on Vercel.
+            </p>
+            <div class="mt-8 inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 shadow-sm max-w-full">
+                <i data-lucide="server" class="w-4 h-4 text-muted-foreground shrink-0"></i>
+                <span class="text-xs font-medium text-muted-foreground shrink-0">Base URL</span>
+                <span class="h-3.5 w-px bg-border shrink-0"></span>
+                <span id="base-url-display" class="font-mono text-xs sm:text-sm text-foreground truncate"></span>
+                <button id="copy-base-url" type="button" title="Copy Base URL"
+                    class="inline-flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors shrink-0">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </section>
 
-  <div class="alert alert-destructive hidden" id="error-banner" role="alert" style="margin-bottom:14px">
-    <i data-lucide="circle-alert"></i>
-    <div><strong>Couldn't load the calendar.</strong><div id="error-text" style="font-size:14px"></div></div>
-  </div>
+        <!-- Quick Start Cards -->
+        <section class="mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-2xl font-semibold tracking-tight text-foreground mb-2">Quick Start Guide</h2>
+                <p class="text-sm text-muted-foreground max-w-xl mx-auto">Choose a section below to learn more about API features, local setup, and deployment options.</p>
+            </div>
 
-  <div class="tabs" id="day-tabs" role="tablist" aria-label="Day of week"></div>
+            <div id="info-cards-container" class="grid md:grid-cols-3 gap-4">
+                <!-- Card 1: Core Features -->
+                <button type="button" class="info-card group text-left rounded-lg border border-border bg-card p-6 shadow-sm hover:border-foreground/25 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-content="features-content">
+                    <div class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-secondary text-foreground mb-4">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-foreground mb-1.5">Core Features</h3>
+                    <p class="text-sm text-muted-foreground leading-relaxed mb-4">Discover the capabilities and design principles behind this comprehensive API.</p>
+                    <div class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                        <span>Learn more</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5"></i>
+                    </div>
+                </button>
 
-  <div class="filter-group">
-    <span class="label"><i data-lucide="globe-2"></i>Country</span>
-    <div class="chips" id="country-chips"></div>
-  </div>
-  <div class="filter-group">
-    <span class="label"><i data-lucide="clapperboard"></i>Type</span>
-    <div class="chips" id="type-chips"></div>
-  </div>
+                <!-- Card 2: Getting Started -->
+                <button type="button" class="info-card group text-left rounded-lg border border-border bg-card p-6 shadow-sm hover:border-foreground/25 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-content="getting-started-content">
+                    <div class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-secondary text-foreground mb-4">
+                        <i data-lucide="code-2" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-foreground mb-1.5">Getting Started</h3>
+                    <p class="text-sm text-muted-foreground leading-relaxed mb-4">Set up your local development environment and understand the technology stack.</p>
+                    <div class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                        <span>Learn more</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5"></i>
+                    </div>
+                </button>
 
-  <h3 id="current-day-title" style="margin-top:26px;font-size:19px"></h3>
-  <p id="current-day-subtitle" style="color:var(--muted-foreground);margin:2px 0 0;font-size:14px"></p>
+                <!-- Card 3: Deployment -->
+                <button type="button" class="info-card group text-left rounded-lg border border-border bg-card p-6 shadow-sm hover:border-foreground/25 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-content="deployment-content">
+                    <div class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-secondary text-foreground mb-4">
+                        <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-semibold text-foreground mb-1.5">Deployment</h3>
+                    <p class="text-sm text-muted-foreground leading-relaxed mb-4">Deploy your own instance on Vercel and contribute to project development.</p>
+                    <div class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                        <span>Learn more</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5"></i>
+                    </div>
+                </button>
+            </div>
 
-  <div class="cal-grid" id="skeleton-grid" aria-hidden="true"></div>
-  <div class="cal-grid hidden" id="drama-grid"></div>
-  <div class="card empty hidden" id="empty-state">
-    <i data-lucide="calendar-x-2"></i>
-    <p id="empty-message" style="margin:0">Nothing scheduled.</p>
-  </div>
-</section>
+            <!-- Expandable Content Panels -->
+            <div id="content-panels">
+                <!-- Features Panel -->
+                <div id="features-content" class="content-panel overflow-hidden max-h-0 opacity-0">
+                    <div class="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
+                        <div class="flex items-start gap-3">
+                            <div class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-secondary text-foreground shrink-0">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold tracking-tight text-foreground">API Overview &amp; Features</h3>
+                                <p class="text-sm text-muted-foreground">Comprehensive guide to the API capabilities</p>
+                            </div>
+                        </div>
 
-<section id="setup">
-  <div class="section-head"><h2><i data-lucide="terminal"></i>Setup &amp; deployment</h2>
-  <p>Run it locally or deploy your own copy. Python 3.12, FastAPI, BeautifulSoup and curl_cffi under the hood.</p></div>
-  <div class="grid-2">
-    <div class="card pad">
-      <h3 style="margin-bottom:12px">Local development</h3>
-      <pre class="code">git clone https://github.com/B1PL0B/MyDramaList-Unofficial-API
+                        <p class="text-sm text-muted-foreground leading-relaxed">
+                            This API provides a serverless, RESTful interface for scraping public data. It is built for educational use, emphasizing responsible data retrieval with built-in rate-limiting and a modular design.
+                        </p>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="rounded-lg border border-border bg-muted/30 p-4 flex items-start gap-3">
+                                <i data-lucide="layers" class="w-4 h-4 text-foreground mt-0.5 shrink-0"></i>
+                                <div>
+                                    <h4 class="font-medium text-foreground text-sm mb-1">Comprehensive API</h4>
+                                    <p class="text-muted-foreground text-xs leading-relaxed">19 interactive endpoints covering search (titles + people), details, cast, episodes (n, all), reviews, recommendations, people + photos, seasonal, lists, watchlists, calendar, top airing, birthdays, news, and health.</p>
+                                </div>
+                            </div>
+                            <div class="rounded-lg border border-border bg-muted/30 p-4 flex items-start gap-3">
+                                <i data-lucide="zap" class="w-4 h-4 text-foreground mt-0.5 shrink-0"></i>
+                                <div>
+                                    <h4 class="font-medium text-foreground text-sm mb-1">Serverless on Vercel</h4>
+                                    <p class="text-muted-foreground text-xs leading-relaxed">Optimized for fast, scalable, and cost-effective serverless deployment.</p>
+                                </div>
+                            </div>
+                            <div class="rounded-lg border border-border bg-muted/30 p-4 flex items-start gap-3">
+                                <i data-lucide="gauge" class="w-4 h-4 text-foreground mt-0.5 shrink-0"></i>
+                                <div>
+                                    <h4 class="font-medium text-foreground text-sm mb-1">Respectful Rate Limiting</h4>
+                                    <p class="text-muted-foreground text-xs leading-relaxed">A shared upstream rate limiter plus per-endpoint caching protects the source website and keeps responses fast.</p>
+                                </div>
+                            </div>
+                            <div class="rounded-lg border border-border bg-muted/30 p-4 flex items-start gap-3">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-foreground mt-0.5 shrink-0"></i>
+                                <div>
+                                    <h4 class="font-medium text-foreground text-sm mb-1">Consistent Error Handling</h4>
+                                    <p class="text-muted-foreground text-xs leading-relaxed">Predictable JSON error responses with proper HTTP status codes.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-sm font-semibold text-foreground flex items-center gap-2">
+                                <i data-lucide="braces" class="w-4 h-4 text-muted-foreground"></i>
+                                Response Formats
+                            </h4>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="rounded-lg border border-border overflow-hidden">
+                                    <div class="flex items-center gap-2 px-3 py-2 bg-muted/50 border-b border-border text-xs font-medium text-foreground">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                        Success (Search)
+                                    </div>
+                                    <pre class="p-3 bg-muted/20 overflow-x-auto !m-0"><code class="language-json text-xs">{
+  "results": [{"title": "My Demon", "slug": "..."}],
+  "total": 1
+}</code></pre>
+                                </div>
+                                <div class="rounded-lg border border-border overflow-hidden">
+                                    <div class="flex items-center gap-2 px-3 py-2 bg-muted/50 border-b border-border text-xs font-medium text-foreground">
+                                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                        Error (404)
+                                    </div>
+                                    <pre class="p-3 bg-muted/20 overflow-x-auto !m-0"><code class="language-json text-xs">{
+  "code": 404,
+  "error": true,
+  "description": "404 Not Found"
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Getting Started Panel -->
+                <div id="getting-started-content" class="content-panel overflow-hidden max-h-0 opacity-0">
+                    <div class="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
+                        <div class="flex items-start gap-3">
+                            <div class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-secondary text-foreground shrink-0">
+                                <i data-lucide="code-2" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold tracking-tight text-foreground">Local Development Setup</h3>
+                                <p class="text-sm text-muted-foreground">Get started with local development and testing</p>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="rounded-lg border border-border bg-muted/30 p-4">
+                                <h4 class="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                                    <i data-lucide="cpu" class="w-4 h-4 text-muted-foreground"></i>
+                                    Technology Stack
+                                </h4>
+                                <ul class="space-y-2 text-sm text-muted-foreground">
+                                    <li class="flex items-center gap-2">
+                                        <i data-lucide="check" class="w-3.5 h-3.5 text-foreground"></i>
+                                        Python 3.12, FastAPI, Uvicorn
+                                    </li>
+                                    <li class="flex items-center gap-2">
+                                        <i data-lucide="check" class="w-3.5 h-3.5 text-foreground"></i>
+                                        BeautifulSoup4, Requests
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="rounded-lg border border-border bg-muted/30 p-4">
+                                <h4 class="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                                    <i data-lucide="folder-tree" class="w-4 h-4 text-muted-foreground"></i>
+                                    Project Structure
+                                </h4>
+                                <pre class="!m-0 !p-0 !bg-transparent"><code class="font-mono text-xs text-muted-foreground">project_root/
+├── main.py &amp; scraper.py
+└── requirements.txt ...</code></pre>
+                            </div>
+                        </div>
+
+                        <div class="rounded-lg border border-border overflow-hidden">
+                            <div class="flex items-center gap-2 px-3 py-2 bg-muted/50 border-b border-border text-xs font-medium text-foreground">
+                                <i data-lucide="terminal" class="w-3.5 h-3.5 text-muted-foreground"></i>
+                                Setup Commands
+                            </div>
+                            <pre class="p-4 bg-muted/20 overflow-x-auto !m-0"><code class="language-bash text-xs"># 1. Clone the repository
+git clone https://github.com/B1PL0B/MyDramaList-Unofficial-API.git
 cd MyDramaList-Unofficial-API
+
+# 2. Install dependencies
 pip install -r requirements.txt
-uvicorn main:app --reload</pre>
-      <p style="color:var(--muted-foreground);font-size:14px;margin:12px 0 0">Then open <code>http://127.0.0.1:8000</code> — this page, served from <code>static/</code>. Set <code>MDL_API_KEY</code> in the environment to require an <code>x-api-key</code> header on <code>/api/*</code>.</p>
-    </div>
-    <div class="card pad">
-      <h3 style="margin-bottom:12px">Deploy on Vercel</h3>
-      <pre class="code"># vercel.json is included:
-# main.py  -> @vercel/python
-# static/** -> @vercel/static</pre>
-      <p style="color:var(--muted-foreground);font-size:14px;margin:12px 0 14px">Import the repository in Vercel and deploy — no build step. Responses carry <code>Cache-Control: s-maxage</code> with stale-while-revalidate, so the edge absorbs repeat traffic.</p>
-      <a class="btn btn-default btn-sm" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FB1PL0B%2FMyDramaList-Unofficial-API" target="_blank" rel="noopener"><i data-lucide="triangle"></i>Deploy with Vercel</a>
-    </div>
-  </div>
-  <div class="alert" style="margin-top:16px">
-    <i data-lucide="info" style="color:var(--brand)"></i>
-    <div style="font-size:14px"><strong>Unofficial project.</strong> Not affiliated with MyDramaList. Data is scraped from public pages and cached; please be considerate with request volume. Inspired by <a href="https://github.com/tbdsux/kuryana" target="_blank" rel="noopener">tbdsux/kuryana</a>.</div>
-  </div>
-</section>
-</main>
-</div>
 
-<footer>
-  <div class="footer-in">
-    <span class="logo-mark" style="width:26px;height:26px;border-radius:7px"><i data-lucide="clapperboard" style="width:15px;height:15px"></i></span>
-    <span>MyDramaList Unofficial API · Beta</span>
-    <span class="spacer"></span>
-    <a href="#endpoints">Endpoints</a><a href="#calendar">Calendar</a>
-    <a href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://mydramalist.com" target="_blank" rel="noopener">MyDramaList</a>
-  </div>
-</footer>
-<button id="back-to-top" class="btn btn-outline btn-icon hidden" type="button" aria-label="Back to top"><i data-lucide="arrow-up"></i></button>
+# 3. Run the development server
+uvicorn main:app --reload</code></pre>
+                        </div>
+                    </div>
+                </div>
 
-<script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-function icons(){if(window.lucide)lucide.createIcons();}
-function apiHeaders(){const k=sessionStorage.getItem('mdl_api_key');return k?{'x-api-key':k}:{};}
+                <!-- Deployment Panel -->
+                <div id="deployment-content" class="content-panel overflow-hidden max-h-0 opacity-0">
+                    <div class="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-sm space-y-6">
+                        <div class="flex items-start gap-3">
+                            <div class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-secondary text-foreground shrink-0">
+                                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold tracking-tight text-foreground">Deployment &amp; Contribution</h3>
+                                <p class="text-sm text-muted-foreground">Deploy on Vercel and contribute to the project</p>
+                            </div>
+                        </div>
 
-/* theme */
-function syncThemeIcon(){const dark=document.documentElement.classList.contains('dark');
-  $('#icon-sun').classList.toggle('hidden',dark);$('#icon-moon').classList.toggle('hidden',!dark);}
-$('#theme-toggle').addEventListener('click',()=>{
-  const dark=!document.documentElement.classList.contains('dark');
-  document.documentElement.classList.toggle('dark',dark);
-  document.documentElement.dataset.theme=dark?'dark':'light';
-  try{localStorage.setItem('mdl_theme',dark?'dark':'light');}catch(e){}
-  syncThemeIcon();
-});
-syncThemeIcon();
+                        <!-- shadcn Alert -->
+                        <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 flex items-start gap-3">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"></i>
+                            <div class="space-y-2">
+                                <h4 class="text-sm font-semibold text-foreground">Usage &amp; Contribution Notice</h4>
+                                <p class="text-sm text-muted-foreground">Please fork and deploy your own instance for personal or heavy usage. If you discover bugs or have improvements, submit a pull request.</p>
+                                <a href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground transition-colors">
+                                    <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                                    <span>Fork on GitHub</span>
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                        </div>
 
-/* base url + api key */
-const baseUrl=window.location.origin;
-$('#base-url-display').value=baseUrl;
-$('#example-url').textContent=baseUrl+'/api/search/q/my%20demon';
-$('#copy-base').addEventListener('click',async e=>{
-  try{await navigator.clipboard.writeText(baseUrl);e.currentTarget.innerHTML='<i data-lucide="check"></i>Copied';icons();
-  setTimeout(()=>{e.currentTarget.innerHTML='<i data-lucide="copy"></i>Copy';icons();},1600);}catch(err){}
-});
-const keyInput=$('#api-key-input');
-keyInput.value=sessionStorage.getItem('mdl_api_key')||'';
-keyInput.addEventListener('input',()=>{
-  const v=keyInput.value.trim();
-  if(v)sessionStorage.setItem('mdl_api_key',v);else sessionStorage.removeItem('mdl_api_key');
-});
+                        <div class="rounded-lg border border-border overflow-hidden">
+                            <div class="flex items-center gap-2 px-3 py-2 bg-muted/50 border-b border-border text-xs font-medium text-foreground">
+                                <i data-lucide="rocket" class="w-3.5 h-3.5 text-muted-foreground"></i>
+                                Vercel Deployment Guide
+                            </div>
+                            <pre class="p-4 bg-muted/20 overflow-x-auto !m-0"><code class="language-bash text-xs"># 1. Install Vercel CLI globally
+npm install -g vercel
 
-/* ---------- endpoints: all 19, each with a live tester ---------- */
-const endpoints=[
- {id:'search',title:'Search Dramas',path:'/api/search/q/{param}',description:'Search for dramas by title. Returns a list of matching titles.',param_placeholder:'my demon'},
- {id:'details',title:'Get Drama Details',path:'/api/id/{param}',description:'Get detailed information for a specific drama using its slug.',param_placeholder:'746993-my-demon'},
- {id:'recs',title:'Get Recommendations',path:'/api/id/{param}/recs',description:'Get drama recommendations for a specific drama using its slug.',param_placeholder:'21465-my-secret-romance'},
- {id:'cast',title:'Get Cast & Crew',path:'/api/id/{param}/cast',description:'Get cast and crew information, grouped by their roles.',param_placeholder:'746993-my-demon'},
- {id:'episodes',title:'Get Episodes',path:'/api/id/{param}/episodes',description:'Get episode list, including titles and air dates.',param_placeholder:'58651-run-on'},
- {id:'episode_n',title:'Get Episode {N}',path:'/api/id/{param}/episodes/{n}',description:'Get full details for a single episode: description, cover image, rating, and air date. Provide slug and episode number.',param_placeholder:'58651-run-on',param2_placeholder:'1',has_two_params:true},
- {id:'episodes_all',title:'Get All Episodes (Enriched)',path:'/api/id/{param}/episodes/all',description:'Get all episodes enriched with description and cover image by concurrently visiting each episode page.',param_placeholder:'58651-run-on'},
- {id:'reviews',title:'Get Reviews',path:'/api/id/{param}/reviews',description:'Get user reviews for a specific drama.',param_placeholder:'746993-my-demon'},
- {id:'people',title:'Get Person Details',path:'/api/people/{param}',description:'Get details for a specific person (actor, director, etc.).',param_placeholder:'14472-song-kang'},
- {id:'seasonal',title:'Get Seasonal Dramas',path:'/api/seasonal/{param}',description:'Get top dramas for a specific year and quarter (1-4). Format: {year}/{quarter}.',param_placeholder:'2023/4'},
- {id:'list',title:'Get Drama List',path:'/api/list/{param}',description:'Get items from a user-created public list by its ID.',param_placeholder:'19BvZ0eL'},
- {id:'dramalist',title:'Get User Watchlist',path:'/api/dramalist/{param}',description:"Get the public watchlist for a specific user.",param_placeholder:'9324969'},
- {id:'calendar',title:'Get Airing Calendar',path:'/api/calendar',description:'Get currently airing dramas grouped by day of the week (Monday–Sunday), with the date for each day.',param_placeholder:''},
- {id:'people_search',title:'Search People',path:'/api/search/people/{param}',description:'Search actors, directors and other people by name.',param_placeholder:'song kang'},
- {id:'people_photos',title:'Get Person Photos',path:'/api/people/{param}/photos',description:"Full-size photos from a person's gallery (limit query param, max 60).",param_placeholder:'14472-song-kang'},
- {id:'top_airing',title:'Top Airing Shows',path:'/api/top-airing',description:'Currently top airing shows from the MyDramaList homepage, with rating and watcher counts.',param_placeholder:''},
- {id:'birthdays',title:"Today's Birthdays",path:'/api/birthdays',description:'People celebrating a birthday today, from the MyDramaList homepage.',param_placeholder:''},
- {id:'news',title:'Latest News',path:'/api/news',description:'Latest MyDramaList news and editorial articles.',param_placeholder:''},
- {id:'health',title:'Health Check',path:'/api/health',description:'A simple health check endpoint to verify API status.',param_placeholder:''},
-];
+# 2. Navigate to project root and deploy
+vercel --prod</code></pre>
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            Follow the CLI prompts to link and deploy. Vercel automatically configures the Python serverless environment from <code class="font-mono bg-muted px-1.5 py-0.5 rounded text-foreground border border-border">vercel.json</code>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-function buildUrl(ep){
-  let p=ep.path;
-  if(p.includes('{param}')){
-    const v=($('#input-'+ep.id).value||ep.param_placeholder||'').trim();
-    p=p.replace('{param}',v.split('/').map(encodeURIComponent).join('/'));
-  }
-  if(ep.has_two_params){
-    const v2=($('#input2-'+ep.id).value||ep.param2_placeholder||'1').trim();
-    p=p.replace('{n}',encodeURIComponent(v2));
-  }
-  return baseUrl+p;
-}
+        <!-- API Endpoints Section -->
+        <section id="api-endpoints" class="mt-16 lg:mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border">
+                <div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-foreground">API Endpoints</h2>
+                    <p class="text-sm text-muted-foreground mt-1">Interactive playground — expand any endpoint to send live requests.</p>
+                </div>
 
-$('#api-endpoints').innerHTML=endpoints.map(ep=>`
-<article class="card endpoint" id="endpoint-${ep.id}">
-  <button class="endpoint-head" type="button" aria-expanded="false" data-toggle="${ep.id}">
-    <span class="badge method">GET</span>
-    <span style="flex:1;min-width:0">
-      <span class="endpoint-title">${escapeHtml(ep.title)}</span><br>
-      <span class="endpoint-path">${escapeHtml(ep.path)}</span>
-    </span>
-    <i data-lucide="chevron-down" class="chev"></i>
-  </button>
-  <div class="endpoint-body" id="tester-${ep.id}">
-    <p class="endpoint-desc" style="margin:0">${escapeHtml(ep.description)}</p>
-    <div class="tester-row">
-      ${ep.path.includes('{param}')?`<input class="input mono" id="input-${ep.id}" placeholder="${escapeHtml(ep.param_placeholder)}" aria-label="Parameter for ${escapeHtml(ep.title)}">`:''}
-      ${ep.has_two_params?`<input class="input mono" id="input2-${ep.id}" placeholder="${escapeHtml(ep.param2_placeholder)}" style="flex:0 1 120px" aria-label="Episode number">`:''}
-      <button class="btn btn-default" type="button" data-send="${ep.id}"><i data-lucide="play"></i>Send request</button>
-      <button class="btn btn-outline" type="button" data-copy="${ep.id}"><i data-lucide="link"></i>Copy URL</button>
-    </div>
-    <div class="resp-meta hidden" id="meta-${ep.id}"></div>
-    <pre class="code resp-pre hidden" id="response-${ep.id}" aria-live="polite"></pre>
-  </div>
-</article>`).join('');
+                <!-- API Key Input -->
+                <div class="w-full sm:w-80">
+                    <label class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-1.5" for="api-key-input">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                        API Key <span class="font-normal">(optional, session only)</span>
+                    </label>
+                    <input type="password" id="api-key-input" autocomplete="off"
+                        class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        placeholder="x-api-key value..." />
+                </div>
+            </div>
 
-$('#side-endpoints').innerHTML=endpoints.map(ep=>
- `<a class="side-link" href="#endpoint-${ep.id}" data-open="${ep.id}"><i data-lucide="chevron-right"></i>${escapeHtml(ep.title)}</a>`).join('');
+            <div id="endpoints-list" class="mt-6 space-y-4">
+                <!-- Endpoint cards injected here -->
+            </div>
+        </section>
 
-function openEndpoint(id,scroll){
-  const el=$('#endpoint-'+id);if(!el)return;
-  el.classList.add('open');
-  el.querySelector('[data-toggle]').setAttribute('aria-expanded','true');
-  if(scroll)el.scrollIntoView({behavior:'smooth',block:'start'});
-}
-$$('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{
-  const el=$('#endpoint-'+b.dataset.toggle),open=el.classList.toggle('open');
-  b.setAttribute('aria-expanded',String(open));
-}));
-$$('[data-open]').forEach(a=>a.addEventListener('click',()=>openEndpoint(a.dataset.open,false)));
-$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
-  const ep=endpoints.find(e=>e.id===b.dataset.copy);
-  try{await navigator.clipboard.writeText(buildUrl(ep));
-    b.innerHTML='<i data-lucide="check"></i>Copied';icons();
-    setTimeout(()=>{b.innerHTML='<i data-lucide="link"></i>Copy URL';icons();},1600);}catch(e){}
-}));
-$$('[data-send]').forEach(b=>b.addEventListener('click',async()=>{
-  const ep=endpoints.find(e=>e.id===b.dataset.send);
-  const meta=$('#meta-'+ep.id),pre=$('#response-'+ep.id),url=buildUrl(ep);
-  b.disabled=true;b.innerHTML='<i data-lucide="loader-circle"></i>Sending…';icons();
-  meta.classList.remove('hidden');pre.classList.remove('hidden');
-  meta.innerHTML=`<span class="badge mono">${escapeHtml(url)}</span>`;
-  pre.textContent='Loading…';
-  const t0=performance.now();
-  try{
-    const res=await fetch(url,{headers:apiHeaders()});
-    const text=await res.text();
-    const ms=Math.round(performance.now()-t0);
-    let pretty=text;try{pretty=JSON.stringify(JSON.parse(text),null,2);}catch(e){}
-    const kb=(new Blob([text]).size/1024).toFixed(1);
-    meta.innerHTML=`<span class="badge mono">${escapeHtml(url)}</span>
-      <span class="badge ${res.ok?'status-ok':'status-err'}">${res.status} ${escapeHtml(res.statusText)}</span>
-      <span class="badge badge-secondary"><i data-lucide="timer"></i>${ms} ms</span>
-      <span class="badge badge-secondary"><i data-lucide="file-json"></i>${kb} KB</span>`;
-    pre.textContent=pretty;
-  }catch(err){
-    meta.innerHTML=`<span class="badge mono">${escapeHtml(url)}</span><span class="badge status-err">Request failed</span>`;
-    pre.textContent=String(err&&err.message||err);
-  }finally{
-    b.disabled=false;b.innerHTML='<i data-lucide="play"></i>Send request';icons();
-  }
-}));
-</script>
-<script>
-/* ---------- airing calendar ---------- */
-const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
-let calendarData=null;
-let currentDay=new Date().toLocaleDateString('en-US',{weekday:'long'});
-if(!DAYS.includes(currentDay))currentDay='Monday';
-const activeFilters={countries:[],types:[]};
-const COUNTRIES=['Japan','South Korea','China','Hong Kong','Taiwan','Thailand','Philippines','Singapore'];
-const TYPES=['Movie','Drama','TV Show','Special'];
-const COUNTRY_KEYWORDS={
- 'Japan':['japan','japanese','tokyo','asia/tokyo'],
- 'South Korea':['korea','korean','seoul','asia/seoul'],
- 'China':['china','chinese','shanghai','asia/shanghai','mainland','beijing'],
- 'Hong Kong':['hong kong','hong_kong','asia/hong_kong'],
- 'Taiwan':['taiwan','taipei','asia/taipei'],
- 'Thailand':['thailand','thai','bangkok','asia/bangkok'],
- 'Philippines':['philippines','filipino','manila','asia/manila'],
- 'Singapore':['singapore','asia/singapore']};
-function detectCountry(d){const h=((d.network||'')+' '+(d.country||'')).toLowerCase();
-  for(const[c,kws]of Object.entries(COUNTRY_KEYWORDS))if(kws.some(k=>h.includes(k)))return c;
-  return'Other';}
-function detectType(d){
-  if(d.type)return d.type; if(d.content_type)return d.content_type;
-  const raw=((d.title||'')+' '+(d.episode||'')).toLowerCase();
-  if(raw.includes('movie'))return'Movie';
-  if(raw.includes('special'))return'Special';
-  if(raw.includes('tv show')||raw.includes('variety'))return'TV Show';
-  return'Drama';}
-function upgradeImageUrl(url){if(!url)return'';
-  return url.replace(/_4t\.jpg/,'_4f.jpg').replace(/_4s\.jpg/,'_4f.jpg')
-            .replace(/_3t\.jpg/,'_3f.jpg').replace(/_3s\.jpg/,'_3f.jpg');}
-function weekDates(){
-  const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);
-  mon.setDate(now.getDate()-dow);
-  const out={};
-  DAYS.forEach((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);
-    out[d]=dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});});
-  return out;}
-const WEEK=weekDates();
+        <!-- Currently Airing Calendar (merged) -->
+        <section id="calendar" class="mt-16 lg:mt-20 scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-border">
+                <div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-6 h-6 text-muted-foreground"></i>
+                        Currently Airing
+                    </h2>
+                    <p class="text-sm text-muted-foreground mt-1">This week's airing schedule from MyDramaList, grouped by day. Pick a day, narrow by country or type, and tap a poster to open it on MyDramaList.</p>
+                </div>
+                <button id="cal-refresh" type="button" class="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh
+                </button>
+            </div>
 
-function renderTabs(){
-  $('#day-tabs').innerHTML=DAYS.map(d=>
-   `<button class="tab" role="tab" type="button" data-day="${d}" aria-selected="${d===currentDay}">${d.slice(0,3)}</button>`).join('');
-  $$('#day-tabs .tab').forEach(t=>t.addEventListener('click',()=>{
-    currentDay=t.dataset.day;renderTabs();updateDayHeader();renderGrid();}));
-}
-function renderChips(){
-  const mk=(list,key)=>list.map(v=>
-   `<button class="chip" type="button" data-filter="${key}" data-value="${escapeHtml(v)}" aria-pressed="${activeFilters[key].includes(v)}">${escapeHtml(v)}</button>`).join('');
-  $('#country-chips').innerHTML=
-   `<button class="chip" type="button" data-clear="countries" aria-pressed="${!activeFilters.countries.length}">All</button>`+mk(COUNTRIES,'countries');
-  $('#type-chips').innerHTML=
-   `<button class="chip" type="button" data-clear="types" aria-pressed="${!activeFilters.types.length}">All</button>`+mk(TYPES,'types');
-  $$('[data-filter]').forEach(c=>c.addEventListener('click',()=>{
-    const arr=activeFilters[c.dataset.filter],v=c.dataset.value,i=arr.indexOf(v);
-    if(i>=0)arr.splice(i,1);else arr.push(v);
-    renderChips();renderGrid();}));
-  $$('[data-clear]').forEach(c=>c.addEventListener('click',()=>{
-    activeFilters[c.dataset.clear]=[];renderChips();renderGrid();}));
-}
-function filterDramas(list){
-  return list.filter(d=>
-   (!activeFilters.countries.length||activeFilters.countries.includes(detectCountry(d)))&&
-   (!activeFilters.types.length||activeFilters.types.includes(detectType(d))));}
-function updateDayHeader(){
-  $('#current-day-title').textContent=currentDay;
-  const n=calendarData&&calendarData.days&&calendarData.days[currentDay]
-    ?filterDramas(calendarData.days[currentDay]).length:0;
-  $('#current-day-subtitle').textContent=`${WEEK[currentDay]} · ${n} title${n===1?'':'s'}`;
-}
-function renderGrid(){
-  const grid=$('#drama-grid'),empty=$('#empty-state');
-  $('#skeleton-grid').classList.add('hidden');
-  updateDayHeader();
-  const all=calendarData&&calendarData.days?calendarData.days[currentDay]:null;
-  if(!all){grid.classList.add('hidden');empty.classList.remove('hidden');
-    $('#empty-message').textContent=`No data available for ${currentDay}.`;icons();return;}
-  const dramas=filterDramas(all);
-  if(!dramas.length){grid.classList.add('hidden');empty.classList.remove('hidden');
-    const f=activeFilters.countries.length||activeFilters.types.length;
-    $('#empty-message').textContent=f?`No dramas match the current filters for ${currentDay}.`:`No dramas scheduled for ${currentDay}.`;
-    icons();return;}
-  empty.classList.add('hidden');grid.classList.remove('hidden');
-  grid.innerHTML=dramas.map(d=>`
-   <a class="card drama" href="${escapeHtml(d.url||'#')}" target="_blank" rel="noopener noreferrer">
-     <div class="poster">
-       ${d.image?`<img src="${escapeHtml(upgradeImageUrl(d.image))}" alt="${escapeHtml(d.title)}" loading="lazy">`
-                :`<div class="noimg"><i data-lucide="image-off"></i></div>`}
-       ${d.air_time?`<span class="badge air"><i data-lucide="clock"></i>${escapeHtml(d.air_time)}</span>`:''}
-       ${d.rating?`<span class="badge rate"><i data-lucide="star"></i>${escapeHtml(d.rating)}</span>`:''}
-     </div>
-     <div class="drama-body">
-       <span class="drama-title">${escapeHtml(d.title)}</span>
-       ${d.episode?`<span class="drama-meta"><i data-lucide="play-circle"></i>${escapeHtml(d.episode)}</span>`:''}
-       ${d.network?`<span class="drama-meta"><i data-lucide="tv"></i>${escapeHtml(d.network)}</span>`:''}
-       <span class="drama-meta"><i data-lucide="globe-2"></i>${escapeHtml(detectCountry(d))} · ${escapeHtml(detectType(d))}</span>
-     </div>
-   </a>`).join('');
-  icons();
-}
-function skeletons(){
-  $('#skeleton-grid').classList.remove('hidden');
-  $('#drama-grid').classList.add('hidden');$('#empty-state').classList.add('hidden');
-  $('#skeleton-grid').innerHTML=Array.from({length:12},()=>
-   `<div><div class="skeleton" style="aspect-ratio:2/3"></div>
-    <div class="skeleton" style="height:14px;margin-top:10px"></div>
-    <div class="skeleton" style="height:12px;margin-top:6px;width:60%"></div></div>`).join('');
-}
-function cacheBadge(html){const b=$('#cache-badge');b.classList.remove('hidden');b.innerHTML=html;icons();}
-async function fetchCalendar(force){
-  skeletons();renderTabs();renderChips();updateDayHeader();
-  $('#error-banner').classList.add('hidden');
-  try{
-    const TTL=60*60*1000;
-    const cached=sessionStorage.getItem('mdl_calendar');
-    const cachedTime=sessionStorage.getItem('mdl_calendar_time');
-    let data;
-    if(!force&&cached&&cachedTime&&(Date.now()-parseInt(cachedTime))<TTL){
-      data=JSON.parse(cached);
-      const ageMins=Math.floor((Date.now()-parseInt(cachedTime))/60000);
-      cacheBadge(`<i data-lucide="database"></i>Cached (${ageMins}m ago)`);
-    }else{
-      const res=await fetch('/api/calendar',{headers:apiHeaders()});
-      if(!res.ok)throw new Error('API responded '+res.status);
-      data=await res.json();
-      if(data.error)throw new Error(data.description||'API error');
-      sessionStorage.setItem('mdl_calendar',JSON.stringify(data));
-      sessionStorage.setItem('mdl_calendar_time',Date.now().toString());
-      const st=res.headers.get('X-Cache'),age=res.headers.get('X-Cache-Age');
-      if(st==='HIT'){
-        const ageMins=Math.floor(parseInt((age||'0').replace('s',''))/60);
-        cacheBadge(`<i data-lucide="database"></i>Cached (${ageMins}m ago)`);
-      }else cacheBadge(`<i data-lucide="zap"></i>Live data`);
-    }
-    calendarData=data;
-    const total=data.total??Object.values(data.days||{}).reduce((a,v)=>a+v.length,0);
-    $('#total-badge').innerHTML=`<i data-lucide="tv"></i>${escapeHtml(total)} airing this week`;
-    renderGrid();
-  }catch(err){
-    $('#skeleton-grid').classList.add('hidden');
-    $('#error-text').textContent=String(err&&err.message||err)+' — try Refresh.';
-    $('#error-banner').classList.remove('hidden');
-    $('#total-badge').innerHTML='<i data-lucide="tv"></i>Calendar unavailable';
-    icons();
-  }
-}
-$('#cal-refresh').addEventListener('click',()=>{
-  sessionStorage.removeItem('mdl_calendar');sessionStorage.removeItem('mdl_calendar_time');
-  fetchCalendar(true);});
-fetchCalendar(false);
+            <div class="flex flex-wrap items-center gap-2 mt-6">
+                <span class="cal-badge" id="total-badge"><i data-lucide="tv"></i>Loading…</span>
+                <span class="cal-badge hidden" id="cache-badge"></span>
+            </div>
 
-/* back to top + deep link */
-const btt=$('#back-to-top');
-addEventListener('scroll',()=>btt.classList.toggle('hidden',scrollY<600),{passive:true});
-btt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
-if(location.hash.startsWith('#endpoint-'))openEndpoint(location.hash.slice(10),true);
-icons();
-</script>
+            <div id="error-banner" role="alert" class="hidden mt-4 flex gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground">
+                <i data-lucide="circle-alert" class="w-5 h-5 shrink-0 text-destructive"></i>
+                <div><strong class="font-semibold">Couldn't load the calendar.</strong>
+                <div id="error-text" class="text-muted-foreground mt-0.5"></div></div>
+            </div>
+
+            <div class="cal-tabs mt-6" id="day-tabs" role="tablist" aria-label="Day of week"></div>
+
+            <div class="mt-5 space-y-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground w-16 shrink-0"><i data-lucide="globe-2" class="w-3.5 h-3.5"></i>Country</span>
+                    <div class="flex flex-wrap gap-1.5" id="country-chips"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground w-16 shrink-0"><i data-lucide="clapperboard" class="w-3.5 h-3.5"></i>Type</span>
+                    <div class="flex flex-wrap gap-1.5" id="type-chips"></div>
+                </div>
+            </div>
+
+            <h3 id="current-day-title" class="mt-8 text-lg font-semibold tracking-tight text-foreground"></h3>
+            <p id="current-day-subtitle" class="text-sm text-muted-foreground mt-0.5"></p>
+
+            <div id="skeleton-grid" aria-hidden="true" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+            <div id="drama-grid" class="hidden mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+            <div id="empty-state" class="hidden mt-5 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card p-10 text-center">
+                <i data-lucide="calendar-x-2" class="w-8 h-8 text-muted-foreground"></i>
+                <p id="empty-message" class="text-sm text-muted-foreground">Nothing scheduled.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-border mt-16">
+        <div class="container mx-auto px-4 sm:px-6 py-8 text-center text-muted-foreground text-xs sm:text-sm max-w-5xl">
+            <p>&copy; 2024 MyDramaList Unofficial API. Built for educational purposes.</p>
+            <p class="mt-1">This project is not affiliated with MyDramaList.com. All data belongs to its respective owners.</p>
+        </div>
+    </footer>
+
+    <!-- Back to top -->
+    <button id="back-to-top" type="button" aria-label="Back to top"
+        class="fixed bottom-5 right-5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-border bg-background/95 text-foreground shadow-md backdrop-blur hover:bg-accent transition-all duration-200 opacity-0 pointer-events-none translate-y-2">
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+    </button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const refreshIcons = () => { if (window.lucide) lucide.createIcons(); };
+            refreshIcons();
+
+            // Theme toggle handler
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const isDark = document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('mdl_theme', isDark ? 'dark' : 'light');
+                });
+            }
+
+            const apiUrl = window.location.origin;
+
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[ch]));
+            }
+
+            function apiHeaders() {
+                const key = sessionStorage.getItem('mdl_api_key');
+                return key ? { 'x-api-key': key } : {};
+            }
+
+            const apiKeyInput = document.getElementById('api-key-input');
+            if (apiKeyInput) {
+                apiKeyInput.value = sessionStorage.getItem('mdl_api_key') || '';
+                apiKeyInput.addEventListener('change', () => {
+                    const v = apiKeyInput.value.trim();
+                    if (v) sessionStorage.setItem('mdl_api_key', v);
+                    else sessionStorage.removeItem('mdl_api_key');
+                });
+            }
+
+            const baseUrlDisplay = document.getElementById('base-url-display');
+            if (baseUrlDisplay) baseUrlDisplay.textContent = apiUrl;
+
+            const copyBaseUrlBtn = document.getElementById('copy-base-url');
+            if (copyBaseUrlBtn) {
+                copyBaseUrlBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(apiUrl);
+                    copyBaseUrlBtn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>';
+                    refreshIcons();
+                    setTimeout(() => {
+                        copyBaseUrlBtn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i>';
+                        refreshIcons();
+                    }, 1800);
+                });
+            }
+
+            const endpointsContainer = document.getElementById('endpoints-list');
+
+            const endpoints = [
+                { id: 'search', title: 'Search Dramas', method: 'GET', path: '/api/search/q/{param}', description: 'Search for dramas by title. Returns a list of matching titles.', param_placeholder: 'my demon' },
+                { id: 'details', title: 'Get Drama Details', method: 'GET', path: '/api/id/{param}', description: 'Get detailed information for a specific drama using its slug.', param_placeholder: '746993-my-demon' },
+                { id: 'recs', title: 'Get Recommendations', method: 'GET', path: '/api/id/{param}/recs', description: 'Get drama recommendations for a specific drama using its slug.', param_placeholder: '21465-my-secret-romance' },
+                { id: 'cast', title: 'Get Cast & Crew', method: 'GET', path: '/api/id/{param}/cast', description: 'Get cast and crew information, grouped by their roles.', param_placeholder: '746993-my-demon' },
+                { id: 'episodes', title: 'Get Episodes', method: 'GET', path: '/api/id/{param}/episodes', description: 'Get episode list, including titles and air dates.', param_placeholder: '58651-run-on' },
+                { id: 'episode_n', title: 'Get Episode {N}', method: 'GET', path: '/api/id/{param}/episodes/{n}', description: 'Get full details for a single episode: description, cover image, rating, and air date. Provide slug and episode number.', param_placeholder: '58651-run-on', param2_placeholder: '1', has_two_params: true },
+                { id: 'episodes_all', title: 'Get All Episodes (Enriched)', method: 'GET', path: '/api/id/{param}/episodes/all', description: 'Get all episodes enriched with description and cover image by concurrently visiting each episode page.', param_placeholder: '58651-run-on' },
+                { id: 'reviews', title: 'Get Reviews', method: 'GET', path: '/api/id/{param}/reviews', description: 'Get user reviews for a specific drama.', param_placeholder: '746993-my-demon' },
+                { id: 'people', title: 'Get Person Details', method: 'GET', path: '/api/people/{param}', description: 'Get details for a specific person (actor, director, etc.).', param_placeholder: '14472-song-kang' },
+                { id: 'seasonal', title: 'Get Seasonal Dramas', method: 'GET', path: '/api/seasonal/{param}', description: 'Get top dramas for a specific year and quarter (1-4). Format: {year}/{quarter}.', param_placeholder: '2023/4' },
+                { id: 'list', title: 'Get Drama List', method: 'GET', path: '/api/list/{param}', description: 'Get items from a user-created public list by its ID.', param_placeholder: '19BvZ0eL' },
+                { id: 'dramalist', title: 'Get User Watchlist', method: 'GET', path: '/api/dramalist/{param}', description: 'Get the public watchlist for a specific user.', param_placeholder: '9324969' },
+                { id: 'calendar', title: 'Get Airing Calendar', method: 'GET', path: '/api/calendar', description: 'Get currently airing dramas grouped by day of the week (Monday–Sunday), with the date for each day.', param_placeholder: '' },
+                { id: 'people_search', title: 'Search People', method: 'GET', path: '/api/search/people/{param}', description: 'Search actors, directors and other people by name.', param_placeholder: 'song kang' },
+                { id: 'people_photos', title: 'Get Person Photos', method: 'GET', path: '/api/people/{param}/photos', description: 'Full-size photos from a person\'s gallery (limit query param, max 60).', param_placeholder: '14472-song-kang' },
+                { id: 'top_airing', title: 'Top Airing Shows', method: 'GET', path: '/api/top-airing', description: 'Currently top airing shows from the MyDramaList homepage, with rating and watcher counts.', param_placeholder: '' },
+                { id: 'birthdays', title: 'Today\'s Birthdays', method: 'GET', path: '/api/birthdays', description: 'People celebrating a birthday today, from the MyDramaList homepage.', param_placeholder: '' },
+                { id: 'news', title: 'Latest News', method: 'GET', path: '/api/news', description: 'Latest MyDramaList news and editorial articles.', param_placeholder: '' },
+                { id: 'health', title: 'Health Check', method: 'GET', path: '/api/health', description: 'A simple health check endpoint to verify API status.', param_placeholder: '' },
+            ];
+
+            endpointsContainer.innerHTML = endpoints.map(ep => {
+                const hasParam = ep.path.includes('{param}') || ep.path.includes('{n}');
+                return `
+                <div id="endpoint-${ep.id}" class="rounded-lg border border-border bg-card shadow-sm overflow-hidden transition-colors">
+                    <div class="p-5 sm:p-6 flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+                                <span class="inline-flex items-center rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold font-mono text-emerald-700 dark:text-emerald-400">${ep.method}</span>
+                                <h3 class="text-base font-semibold text-foreground tracking-tight">${escapeHtml(ep.title)}</h3>
+                            </div>
+                            <p class="text-sm text-muted-foreground mb-3">${escapeHtml(ep.description)}</p>
+                            <code class="inline-block rounded-md border border-border bg-muted/60 px-2.5 py-1 text-xs font-mono text-foreground break-all">${ep.path}</code>
+                        </div>
+                        <div class="shrink-0">
+                            <button type="button" data-endpoint-id="${ep.id}"
+                                class="try-it-btn inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-md border border-input bg-background text-sm font-medium text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap">
+                                <span>Try it out</span>
+                                <i data-lucide="chevron-down" class="chevron w-4 h-4 text-muted-foreground transition-transform duration-200"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="tester-${ep.id}" class="tester-panel hidden border-t border-border bg-muted/20">
+                        <div class="p-5 sm:p-6 space-y-4">
+                            ${ep.has_two_params ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-muted-foreground mb-1.5" for="input-${ep.id}">Slug</label>
+                                    <input type="text" id="input-${ep.id}"
+                                        class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                        placeholder="${ep.param_placeholder}" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-muted-foreground mb-1.5" for="input2-${ep.id}">Episode #</label>
+                                    <input type="number" id="input2-${ep.id}" min="1"
+                                        class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                        placeholder="${ep.param2_placeholder}" />
+                                </div>
+                            </div>` : hasParam ? `
+                            <div>
+                                <label class="block text-xs font-medium text-muted-foreground mb-1.5" for="input-${ep.id}">Parameter</label>
+                                <input type="text" id="input-${ep.id}"
+                                    class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                    placeholder="${ep.param_placeholder}" />
+                            </div>` : ''}
+
+                            <button type="button" data-endpoint-id="${ep.id}"
+                                class="send-btn inline-flex w-full sm:w-auto items-center justify-center gap-2 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium shadow hover:opacity-90 disabled:pointer-events-none disabled:opacity-50 transition-opacity">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                                <span>Send Request</span>
+                            </button>
+
+                            <!-- Response Card -->
+                            <div class="rounded-lg border border-border bg-card overflow-hidden shadow-sm">
+                                <div class="flex items-center justify-between px-3.5 py-2 border-b border-border bg-muted/40">
+                                    <div class="flex items-center gap-2">
+                                        <i data-lucide="file-json" class="w-3.5 h-3.5 text-muted-foreground"></i>
+                                        <span class="text-xs font-medium text-foreground">JSON Response</span>
+                                    </div>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" title="Format JSON" class="format-btn inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                                            <i data-lucide="braces" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button type="button" title="Copy Response" class="copy-btn inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="relative bg-background">
+                                    <pre class="max-h-96 overflow-auto p-4 !m-0 language-json"><code id="response-${ep.id}" class="response-code">{"status": "Awaiting request..."}</code></pre>
+                                </div>
+
+                                <div class="flex items-center justify-between px-3.5 py-2 border-t border-border bg-muted/30 text-xs text-muted-foreground">
+                                    <div class="flex items-center gap-4">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                            <span class="response-time">Ready</span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                                            <span class="response-size">0 B</span>
+                                        </span>
+                                    </div>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 response-status"></span>
+                                        <span class="response-status-text font-medium text-foreground">Ready</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Preview Accordion -->
+                        <div id="visual-preview-${ep.id}" class="hidden border-t border-border bg-card">
+                            <button type="button" class="visual-preview-toggle w-full flex items-center gap-2 px-5 sm:px-6 py-3 hover:bg-muted/40 transition-colors" aria-expanded="false">
+                                <i data-lucide="chevron-right" class="visual-preview-chevron w-4 h-4 text-muted-foreground transition-transform duration-200 shrink-0"></i>
+                                <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Visual Preview</span>
+                            </button>
+                            <div class="visual-content hidden px-5 sm:px-6 pb-6"></div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            refreshIcons();
+
+            document.body.addEventListener('click', async e => {
+                const target = e.target;
+                const tryItButton = target.closest('.try-it-btn');
+                const sendButton = target.closest('.send-btn');
+                const copyButton = target.closest('.copy-btn');
+                const formatButton = target.closest('.format-btn');
+                const visualToggle = target.closest('.visual-preview-toggle');
+                const infoCard = target.closest('.info-card');
+
+                if (visualToggle) {
+                    const content = visualToggle.nextElementSibling;
+                    const chevron = visualToggle.querySelector('.visual-preview-chevron');
+                    const isOpen = !content.classList.contains('hidden');
+                    content.classList.toggle('hidden', isOpen);
+                    if (chevron) chevron.style.transform = isOpen ? '' : 'rotate(90deg)';
+                    visualToggle.setAttribute('aria-expanded', String(!isOpen));
+                }
+
+                if (infoCard) {
+                    const contentId = infoCard.dataset.content;
+                    const panel = document.getElementById(contentId);
+                    const isActive = infoCard.classList.contains('active');
+
+                    document.querySelectorAll('.info-card').forEach(c => c.classList.remove('active'));
+                    document.querySelectorAll('.content-panel').forEach(p => {
+                        p.style.maxHeight = '0px';
+                        p.style.opacity = '0';
+                        p.style.marginTop = '0';
+                    });
+
+                    if (!isActive && panel) {
+                        infoCard.classList.add('active');
+                        Prism.highlightAll();
+                        panel.style.maxHeight = (panel.scrollHeight + 40) + 'px';
+                        panel.style.opacity = '1';
+                        panel.style.marginTop = '1rem';
+                        setTimeout(() => {
+                            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }, 120);
+                    }
+                }
+
+                if (tryItButton) {
+                    const endpointId = tryItButton.dataset.endpointId;
+                    const testerPanel = document.getElementById(`tester-${endpointId}`);
+                    const card = document.getElementById(`endpoint-${endpointId}`);
+                    const isHidden = testerPanel.classList.toggle('hidden');
+                    const chevron = tryItButton.querySelector('.chevron');
+                    if (chevron) chevron.classList.toggle('rotate-180', !isHidden);
+                    if (card) card.classList.toggle('ring-1', !isHidden);
+                    if (card) card.classList.toggle('ring-ring/20', !isHidden);
+                }
+
+                if (sendButton) {
+                    const endpointId = sendButton.dataset.endpointId;
+                    const endpoint = endpoints.find(ep => ep.id === endpointId);
+                    const responseCodeEl = document.getElementById(`response-${endpointId}`);
+                    const inputField = document.getElementById(`input-${endpointId}`);
+                    const testerPanel = document.getElementById(`tester-${endpointId}`);
+
+                    const responseTime = testerPanel.querySelector('.response-time');
+                    const responseSize = testerPanel.querySelector('.response-size');
+                    const responseStatus = testerPanel.querySelector('.response-status');
+                    const responseStatusText = testerPanel.querySelector('.response-status-text');
+
+                    const placeholder = inputField ? inputField.placeholder : '';
+                    const inputValue = inputField ? inputField.value.trim() || placeholder : '';
+
+                    let fullUrl;
+                    if (endpoint.has_two_params) {
+                        const input2 = document.getElementById(`input2-${endpointId}`);
+                        const epNum = input2 ? (input2.value.trim() || input2.placeholder) : '1';
+                        fullUrl = apiUrl + endpoint.path
+                            .replace('{param}', encodeURIComponent(inputValue))
+                            .replace('{n}', encodeURIComponent(epNum));
+                    } else {
+                        fullUrl = apiUrl + endpoint.path.replace('{param}', encodeURIComponent(inputValue));
+                    }
+
+                    sendButton.disabled = true;
+                    sendButton.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Fetching...</span>';
+                    refreshIcons();
+                    responseCodeEl.textContent = '// Sending request...';
+                    responseTime.textContent = 'Loading...';
+                    responseSize.textContent = '0 B';
+                    responseStatus.className = 'w-2 h-2 bg-amber-500 rounded-full response-status animate-pulse';
+                    responseStatusText.textContent = 'Loading';
+                    Prism.highlightElement(responseCodeEl);
+
+                    const startTime = Date.now();
+
+                    try {
+                        const response = await fetch(fullUrl, { headers: apiHeaders() });
+                        const data = await response.json();
+                        const responseTimeMs = Date.now() - startTime;
+
+                        const jsonString = JSON.stringify(data, null, 2);
+                        const responseSizeBytes = new Blob([jsonString]).size;
+
+                        const formatBytes = (bytes) => {
+                            if (bytes === 0) return '0 B';
+                            const k = 1024;
+                            const sizes = ['B', 'KB', 'MB', 'GB'];
+                            const i = Math.floor(Math.log(bytes) / Math.log(k));
+                            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+                        };
+
+                        responseCodeEl.textContent = jsonString;
+                        responseTime.textContent = `${responseTimeMs}ms`;
+                        responseSize.textContent = formatBytes(responseSizeBytes);
+                        responseStatus.className = `w-2 h-2 rounded-full response-status ${response.ok ? 'bg-emerald-500' : 'bg-rose-500'}`;
+                        responseStatusText.textContent = response.statusText || (response.ok ? `${response.status} OK` : 'Error');
+
+                        // Visual Rendering
+                        const visualPreview = document.getElementById(`visual-preview-${endpointId}`);
+                        const visualContent = visualPreview.querySelector('.visual-content');
+
+                        if (endpointId === 'recs' && response.ok && data.recommendations) {
+                            visualPreview.classList.remove('hidden');
+                            visualContent.innerHTML = `<div class="rec-grid">
+                                ${data.recommendations.map(rec => `
+                                    <div class="rec-card">
+                                        <div class="rec-img-container">
+                                            <img src="${escapeHtml(rec.image || 'https://via.placeholder.com/300x450?text=No+Poster')}" class="rec-img" loading="lazy" alt="${escapeHtml(rec.title)}">
+                                            ${rec.rating ? `
+                                            <div class="rec-rating">
+                                                <i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                                                ${escapeHtml(rec.rating)}
+                                            </div>` : ''}
+                                        </div>
+                                        <div class="rec-info">
+                                            <h3 class="rec-title">
+                                                <a href="${escapeHtml(rec.url || '#')}" target="_blank" rel="noopener noreferrer" class="hover:underline underline-offset-2">
+                                                    ${escapeHtml(rec.title)} <span class="rec-year">(${escapeHtml(rec.year || 'N/A')})</span>
+                                                </a>
+                                            </h3>
+                                            <div class="rec-reasons">
+                                                ${rec.reasons.map(r => `<div class="rec-reason">${escapeHtml(r)}</div>`).join('')}
+                                            </div>
+                                        </div>
+                                        <div class="rec-footer">
+                                            <div class="rec-by">By <span>${escapeHtml(rec.recommended_by || 'Anonymous')}</span></div>
+                                            <div class="rec-votes">
+                                                <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
+                                                ${escapeHtml(rec.votes || '0')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>`;
+                            refreshIcons();
+
+                        } else if (endpointId === 'episode_n' && response.ok && data.episode_number) {
+                            visualPreview.classList.remove('hidden');
+                            visualContent.innerHTML = `
+                                <div class="flex flex-col sm:flex-row gap-5 mt-2 p-4 rounded-lg border border-border bg-muted/30">
+                                    ${data.image ? `
+                                        <img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}" class="w-28 h-40 object-cover rounded-md shrink-0 border border-border">
+                                    ` : `
+                                        <div class="w-28 h-40 bg-muted rounded-md flex items-center justify-center shrink-0 border border-border text-muted-foreground">
+                                            <i data-lucide="image" class="w-7 h-7"></i>
+                                        </div>
+                                    `}
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                                            <span class="inline-flex items-center rounded-md border border-border bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">Ep ${escapeHtml(data.episode_number)}</span>
+                                            ${data.season ? `<span class="text-xs text-muted-foreground">Season ${escapeHtml(data.season)}</span>` : ''}
+                                            ${data.rating ? `<span class="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400"><i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>${escapeHtml(data.rating)}</span>` : ''}
+                                        </div>
+                                        <h3 class="text-foreground font-semibold text-base mb-1.5 leading-snug">${escapeHtml(data.title)}</h3>
+                                        ${data.air_date ? `<p class="inline-flex items-center gap-1.5 text-xs text-muted-foreground mb-3"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>Aired: ${escapeHtml(data.air_date)}</p>` : ''}
+                                        <p class="text-muted-foreground text-sm leading-relaxed line-clamp-4">${data.description ? escapeHtml(data.description) : '<em class="opacity-70">No description available.</em>'}</p>
+                                        ${data.url ? `<a href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-3 text-xs font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground transition-colors">View on MDL <i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                                    </div>
+                                </div>`;
+                            refreshIcons();
+
+                        } else if (endpointId === 'episodes_all' && response.ok && data.episodes && data.episodes.length) {
+                            visualPreview.classList.remove('hidden');
+                            visualContent.innerHTML = `
+                                <div class="mt-2 space-y-2.5">
+                                    ${data.episodes.map(ep => `
+                                    <div class="flex gap-4 p-3 rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors">
+                                        ${ep.image ? `
+                                            <img src="${escapeHtml(ep.image)}" alt="${escapeHtml(ep.title)}" class="w-16 h-24 object-cover rounded-md shrink-0 border border-border">
+                                        ` : `
+                                            <div class="w-16 h-24 bg-muted rounded-md flex items-center justify-center shrink-0 border border-border text-muted-foreground text-xs font-semibold">${escapeHtml(ep.episode_number)}</div>
+                                        `}
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                                <span class="text-xs font-semibold text-foreground">Ep ${escapeHtml(ep.episode_number)}</span>
+                                                ${ep.rating ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400"><i data-lucide="star" class="w-3 h-3 fill-current"></i>${escapeHtml(ep.rating)}</span>` : ''}
+                                                ${ep.air_date ? `<span class="inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto"><i data-lucide="calendar" class="w-3 h-3"></i>${escapeHtml(ep.air_date)}</span>` : ''}
+                                            </div>
+                                            <p class="text-sm font-medium text-foreground mb-1 truncate">${escapeHtml(ep.title)}</p>
+                                            <p class="text-xs text-muted-foreground leading-relaxed line-clamp-2">${ep.description ? escapeHtml(ep.description) : '<em class="opacity-70">No description.</em>'}</p>
+                                        </div>
+                                    </div>`).join('')}
+                                </div>`;
+                            refreshIcons();
+                        } else {
+                            visualPreview.classList.add('hidden');
+                        }
+
+                    } catch (error) {
+                        const responseTimeMs = Date.now() - startTime;
+                        responseCodeEl.textContent = JSON.stringify({ error: "API Fetch Failed", message: error.message }, null, 2);
+                        responseTime.textContent = `${responseTimeMs}ms`;
+                        responseSize.textContent = '0 B';
+                        responseStatus.className = 'w-2 h-2 bg-rose-500 rounded-full response-status';
+                        responseStatusText.textContent = 'Client Error';
+                    } finally {
+                        Prism.highlightElement(responseCodeEl);
+                        sendButton.disabled = false;
+                        sendButton.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Send Request</span>';
+                        refreshIcons();
+                    }
+                }
+
+                if (copyButton) {
+                    const testerPanel = copyButton.closest('.tester-panel');
+                    const code = testerPanel.querySelector('.response-code');
+                    navigator.clipboard.writeText(code.textContent);
+                    copyButton.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>';
+                    refreshIcons();
+                    setTimeout(() => {
+                        copyButton.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i>';
+                        refreshIcons();
+                    }, 1800);
+                }
+
+                if (formatButton) {
+                    const testerPanel = formatButton.closest('.tester-panel');
+                    const code = testerPanel.querySelector('.response-code');
+                    try {
+                        const parsed = JSON.parse(code.textContent);
+                        code.textContent = JSON.stringify(parsed, null, 2);
+                        Prism.highlightElement(code);
+                    } catch (error) {
+                        // ignore invalid JSON
+                    }
+                }
+            });
+
+            const backToTopBtn = document.getElementById('back-to-top');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 400) {
+                    backToTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+                } else {
+                    backToTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+                }
+            });
+            backToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        });
+    </script>
+
+    <script>
+    /* ---------- Currently airing calendar (merged) ---------- */
+    (function () {
+        const $ = s => document.querySelector(s);
+        const $$ = s => [...document.querySelectorAll(s)];
+        const icons = () => { if (window.lucide) lucide.createIcons(); };
+        const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const apiHeaders = () => { const k = sessionStorage.getItem('mdl_api_key'); return k ? {'x-api-key': k} : {}; };
+
+        const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+        let calendarData = null;
+        let currentDay = new Date().toLocaleDateString('en-US', {weekday:'long'});
+        if (!DAYS.includes(currentDay)) currentDay = 'Monday';
+        const activeFilters = {countries: [], types: []};
+        const COUNTRIES = ['Japan','South Korea','China','Hong Kong','Taiwan','Thailand','Philippines','Singapore'];
+        const TYPES = ['Movie','Drama','TV Show','Special'];
+        const COUNTRY_KEYWORDS = {
+            'Japan':['japan','japanese','tokyo','asia/tokyo'],
+            'South Korea':['korea','korean','seoul','asia/seoul'],
+            'China':['china','chinese','shanghai','asia/shanghai','mainland','beijing'],
+            'Hong Kong':['hong kong','hong_kong','asia/hong_kong'],
+            'Taiwan':['taiwan','taipei','asia/taipei'],
+            'Thailand':['thailand','thai','bangkok','asia/bangkok'],
+            'Philippines':['philippines','filipino','manila','asia/manila'],
+            'Singapore':['singapore','asia/singapore']};
+        function detectCountry(d){const hay=((d.network||'')+' '+(d.country||'')).toLowerCase();
+            for(const [c,kws] of Object.entries(COUNTRY_KEYWORDS)) if(kws.some(k=>hay.includes(k))) return c;
+            return 'Other';}
+        function detectType(d){
+            if(d.type) return d.type; if(d.content_type) return d.content_type;
+            const raw=((d.title||'')+' '+(d.episode||'')).toLowerCase();
+            if(raw.includes('movie')||raw.includes('film')) return 'Movie';
+            if(raw.includes('special')) return 'Special';
+            if(raw.includes('tv show')||raw.includes('variety')) return 'TV Show';
+            return 'Drama';}
+        function upgradeImageUrl(url){if(!url) return '';
+            return url.replace(/_4t\.jpg/,'_4f.jpg').replace(/_4s\.jpg/,'_4f.jpg')
+                      .replace(/_3t\.jpg/,'_3f.jpg').replace(/_3s\.jpg/,'_3f.jpg');}
+        const WEEK = (()=>{const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);
+            mon.setDate(now.getDate()-dow); const out={};
+            DAYS.forEach((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);
+                out[d]=dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});});
+            return out;})();
+
+        function renderTabs(){
+            $('#day-tabs').innerHTML = DAYS.map(d =>
+                `<button class="cal-tab" role="tab" type="button" data-day="${d}" aria-selected="${d===currentDay}">${d.slice(0,3)}</button>`).join('');
+            $$('#day-tabs .cal-tab').forEach(t=>t.addEventListener('click',()=>{
+                currentDay=t.dataset.day;renderTabs();updateDayHeader();renderGrid();}));
+        }
+        function renderChips(){
+            const mk=(list,key)=>list.map(v=>
+                `<button class="cal-chip" type="button" data-filter="${key}" data-value="${escapeHtml(v)}" aria-pressed="${activeFilters[key].includes(v)}">${escapeHtml(v)}</button>`).join('');
+            $('#country-chips').innerHTML =
+                `<button class="cal-chip" type="button" data-clear="countries" aria-pressed="${!activeFilters.countries.length}">All</button>`+mk(COUNTRIES,'countries');
+            $('#type-chips').innerHTML =
+                `<button class="cal-chip" type="button" data-clear="types" aria-pressed="${!activeFilters.types.length}">All</button>`+mk(TYPES,'types');
+            $$('[data-filter]').forEach(c=>c.addEventListener('click',()=>{
+                const arr=activeFilters[c.dataset.filter],v=c.dataset.value,i=arr.indexOf(v);
+                if(i>=0)arr.splice(i,1);else arr.push(v);
+                renderChips();renderGrid();}));
+            $$('[data-clear]').forEach(c=>c.addEventListener('click',()=>{
+                activeFilters[c.dataset.clear]=[];renderChips();renderGrid();}));
+        }
+        function filterDramas(list){return list.filter(d=>
+            (!activeFilters.countries.length||activeFilters.countries.includes(detectCountry(d)))&&
+            (!activeFilters.types.length||activeFilters.types.includes(detectType(d))));}
+        function updateDayHeader(){
+            $('#current-day-title').textContent=currentDay;
+            const n=calendarData&&calendarData.days&&calendarData.days[currentDay]
+                ?filterDramas(calendarData.days[currentDay]).length:0;
+            $('#current-day-subtitle').textContent=`${WEEK[currentDay]} · ${n} title${n===1?'':'s'}`;
+        }
+        function showEmpty(msg){
+            $('#drama-grid').classList.add('hidden');
+            const e=$('#empty-state');e.classList.remove('hidden');e.classList.add('flex');
+            $('#empty-message').textContent=msg;icons();
+        }
+        function renderGrid(){
+            const grid=$('#drama-grid'),empty=$('#empty-state');
+            $('#skeleton-grid').classList.add('hidden');
+            updateDayHeader();
+            const all=calendarData&&calendarData.days?calendarData.days[currentDay]:null;
+            if(!all){showEmpty(`No data available for ${currentDay}.`);return;}
+            const dramas=filterDramas(all);
+            if(!dramas.length){
+                const f=activeFilters.countries.length||activeFilters.types.length;
+                showEmpty(f?`No dramas match the current filters for ${currentDay}.`:`No dramas scheduled for ${currentDay}.`);
+                return;}
+            empty.classList.add('hidden');empty.classList.remove('flex');
+            grid.classList.remove('hidden');
+            grid.innerHTML=dramas.map(d=>`
+                <a class="drama-card group" href="${escapeHtml(d.url||'#')}" target="_blank" rel="noopener noreferrer">
+                    <div class="drama-poster">
+                        ${d.image?`<img src="${escapeHtml(upgradeImageUrl(d.image))}" alt="${escapeHtml(d.title)}" loading="lazy">`
+                                  :`<div class="drama-noimg"><i data-lucide="image-off"></i></div>`}
+                        ${d.air_time?`<span class="drama-flag" style="top:.5rem;right:.5rem"><i data-lucide="clock"></i>${escapeHtml(d.air_time)}</span>`:''}
+                        ${d.rating?`<span class="drama-flag" style="bottom:.5rem;left:.5rem"><i data-lucide="star"></i>${escapeHtml(d.rating)}</span>`:''}
+                    </div>
+                    <div class="flex flex-col gap-1 p-3.5 flex-1">
+                        <span class="text-sm font-semibold leading-tight text-foreground group-hover:underline line-clamp-2">${escapeHtml(d.title)}</span>
+                        ${d.episode?`<span class="drama-meta"><i data-lucide="play-circle"></i>${escapeHtml(d.episode)}</span>`:''}
+                        ${d.network?`<span class="drama-meta"><i data-lucide="tv"></i>${escapeHtml(d.network)}</span>`:''}
+                        <span class="drama-meta mt-auto"><i data-lucide="globe-2"></i>${escapeHtml(detectCountry(d))} · ${escapeHtml(detectType(d))}</span>
+                    </div>
+                </a>`).join('');
+            icons();
+        }
+        function skeletons(){
+            const g=$('#skeleton-grid');g.classList.remove('hidden');
+            $('#drama-grid').classList.add('hidden');
+            const e=$('#empty-state');e.classList.add('hidden');e.classList.remove('flex');
+            g.innerHTML=Array.from({length:12},()=>
+                `<div><div class="cal-skeleton" style="aspect-ratio:2/3"></div>
+                 <div class="cal-skeleton" style="height:14px;margin-top:10px"></div>
+                 <div class="cal-skeleton" style="height:12px;margin-top:6px;width:60%"></div></div>`).join('');
+        }
+        function cacheBadge(html){const b=$('#cache-badge');b.classList.remove('hidden');b.innerHTML=html;icons();}
+        async function fetchCalendar(force){
+            skeletons();renderTabs();renderChips();updateDayHeader();
+            $('#error-banner').classList.add('hidden');$('#error-banner').classList.remove('flex');
+            try{
+                const TTL=60*60*1000;
+                const cached=sessionStorage.getItem('mdl_calendar');
+                const cachedTime=sessionStorage.getItem('mdl_calendar_time');
+                let data;
+                if(!force&&cached&&cachedTime&&(Date.now()-parseInt(cachedTime))<TTL){
+                    data=JSON.parse(cached);
+                    const ageMins=Math.floor((Date.now()-parseInt(cachedTime))/60000);
+                    cacheBadge(`<i data-lucide="database"></i>Cached (${ageMins}m ago)`);
+                }else{
+                    const res=await fetch('/api/calendar',{headers:apiHeaders()});
+                    if(!res.ok)throw new Error('API responded '+res.status);
+                    data=await res.json();
+                    if(data.error)throw new Error(data.description||'API error');
+                    sessionStorage.setItem('mdl_calendar',JSON.stringify(data));
+                    sessionStorage.setItem('mdl_calendar_time',Date.now().toString());
+                    const st=res.headers.get('X-Cache'),age=res.headers.get('X-Cache-Age');
+                    if(st==='HIT'){
+                        const ageMins=Math.floor(parseInt((age||'0').replace('s',''))/60);
+                        cacheBadge(`<i data-lucide="database"></i>Cached (${ageMins}m ago)`);
+                    }else cacheBadge(`<i data-lucide="zap"></i>Live data`);
+                }
+                calendarData=data;
+                const total=data.total??Object.values(data.days||{}).reduce((a,v)=>a+v.length,0);
+                $('#total-badge').innerHTML=`<i data-lucide="tv"></i>${escapeHtml(total)} airing this week`;
+                icons();renderGrid();
+            }catch(err){
+                $('#skeleton-grid').classList.add('hidden');
+                $('#error-text').textContent=String(err&&err.message||err)+' — try Refresh.';
+                const b=$('#error-banner');b.classList.remove('hidden');b.classList.add('flex');
+                $('#total-badge').innerHTML='<i data-lucide="tv"></i>Calendar unavailable';
+                icons();
+            }
+        }
+        document.addEventListener('DOMContentLoaded',()=>{
+            icons();
+            $('#cal-refresh').addEventListener('click',()=>{
+                sessionStorage.removeItem('mdl_calendar');sessionStorage.removeItem('mdl_calendar_time');
+                fetchCalendar(true);});
+            fetchCalendar(false);
+        });
+    })();
+    </script>
 </body>
 </html>
