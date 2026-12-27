@@ -16,7 +16,7 @@ from typing import Any, Awaitable, Callable, Dict, Optional
 from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -359,8 +359,13 @@ def _check_query(query: str) -> str:
 # ---------------------------------------------------------------------------
 @app.get("/", include_in_schema=False)
 async def root():
-    """Redirect to static index page."""
-    return RedirectResponse(url="/static/index.html")
+    """Serve the static docs + calendar page at the root URL (no redirect)."""
+    index = STATIC_DIR / "index.html"
+    if index.is_file():
+        return FileResponse(index, media_type="text/html")
+    return JSONResponse(
+        {"status": "ok", "message": "MyDramaList Unofficial API", "docs": "/api/health"}
+    )
 
 
 @app.get(
