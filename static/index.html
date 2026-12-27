@@ -1,870 +1,637 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyDramaList Unofficial Scraper API Documentation</title>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- PrismJS for Syntax Highlighting -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #020617; }
-        code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #020617; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
-        ::selection { background-color: #22d3ee; color: #020617; }
-        .hero-bg { background-image: radial-gradient(ellipse at top, rgba(14, 116, 144, 0.2), transparent 50%); }
-        .info-card { transition: all 0.3s ease-in-out; }
-        .info-card:hover { transform: translateY(-4px); border-color: #164e63; }
-        .info-card.active { border-color: #0891b2; background-color: #0f172a; }
-        .content-panel { transition: max-height 0.5s ease-in-out, opacity 0.5s ease-in-out, margin-top 0.5s ease-in-out; }
-        .prose-custom { @apply prose prose-invert max-w-none prose-p:text-slate-400 prose-headings:text-white prose-a:text-cyan-400 prose-strong:text-slate-200 prose-code:bg-slate-800 prose-code:px-2 prose-code:py-1 prose-code:rounded-md prose-code:font-normal prose-code:text-sm prose-pre:bg-slate-900 prose-pre:border prose-pre:border-slate-800 prose-pre:rounded-xl prose-ul:text-slate-400 prose-li::marker:text-slate-600; }
-        
-        /* Custom scrollbar for response panels */
-        .response-panel::-webkit-scrollbar { width: 6px; height: 6px; }
-        .response-panel::-webkit-scrollbar-track { background: #1e293b; border-radius: 3px; }
-        .response-panel::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
-        .response-panel::-webkit-scrollbar-thumb:hover { background: #64748b; }
-        
-        /* Container styling for response panels */
-        .response-container { 
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            transition: all 0.3s ease-in-out;
-            border: 1px solid #475569;
-        }
-        .response-container:hover { 
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            transform: translateY(-1px);
-            border-color: #64748b;
-        }
-        
-        /* Response header styling */
-        .response-header { 
-            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-            border-bottom: 1px solid #475569;
-        }
-        
-        /* Animated border for active response panels */
-        .tester-panel.active { border-color: #0891b2; box-shadow: 0 0 0 1px rgba(8, 145, 178, 0.2); }
-        
-        /* Smooth transitions for response content */
-        .response-content { transition: all 0.3s ease-in-out; }
-        
-        /* Custom styling for JSON syntax highlighting */
-        .response-code { font-family: 'JetBrains Mono', monospace !important; line-height: 1.6 !important; font-size: 0.70em !important; }
-        .response-code .token.property { color: #93c5fd !important; }
-        .response-code .token.string { color: #86efac !important; }
-        .response-code .token.number { color: #fbbf24 !important; }
-        .response-code .token.boolean { color: #f87171 !important; }
-        .response-code .token.null { color: #a78bfa !important; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyDramaList Unofficial API — Docs &amp; Airing Calendar</title>
+<meta name="description" content="Interactive documentation and live airing calendar for the MyDramaList Unofficial API.">
+<script>
+/* Set theme before first paint: saved choice, else OS preference. */
+(function(){try{var t=localStorage.getItem('mdl_theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.classList.toggle('dark',t==='dark');document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+/* shadcn/ui design tokens (zinc) */
+:root{
+  --background:#ffffff; --foreground:#09090b;
+  --card:#ffffff; --card-foreground:#09090b;
+  --popover:#ffffff; --popover-foreground:#09090b;
+  --primary:#18181b; --primary-foreground:#fafafa;
+  --secondary:#f4f4f5; --secondary-foreground:#18181b;
+  --muted:#f4f4f5; --muted-foreground:#71717a;
+  --accent:#f4f4f5; --accent-foreground:#18181b;
+  --destructive:#dc2626; --destructive-foreground:#fafafa;
+  --border:#e4e4e7; --input:#e4e4e7; --ring:#a1a1aa;
+  --radius:.625rem;
+  --brand:#7c3aed; --brand-soft:#f3efff;
+  --code-bg:#18181b; --code-fg:#e4e4e7;
+  --shadow:0 1px 2px rgb(0 0 0/.05);
+  --shadow-lg:0 10px 30px -12px rgb(0 0 0/.18);
+}
+.dark{
+  --background:#09090b; --foreground:#fafafa;
+  --card:#101012; --card-foreground:#fafafa;
+  --popover:#101012; --popover-foreground:#fafafa;
+  --primary:#fafafa; --primary-foreground:#18181b;
+  --secondary:#27272a; --secondary-foreground:#fafafa;
+  --muted:#1c1c1f; --muted-foreground:#a1a1aa;
+  --accent:#27272a; --accent-foreground:#fafafa;
+  --destructive:#ef4444; --destructive-foreground:#fafafa;
+  --border:#27272a; --input:#27272a; --ring:#52525b;
+  --brand:#a78bfa; --brand-soft:#221a3d;
+  --code-bg:#0c0c0e; --code-fg:#e4e4e7;
+  --shadow:0 1px 2px rgb(0 0 0/.4);
+  --shadow-lg:0 10px 30px -12px rgb(0 0 0/.6);
+}
+*{box-sizing:border-box;border-color:var(--border)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--background);color:var(--foreground);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background-color .2s,color .2s}
+::selection{background:var(--brand);color:#fff}
+a{color:inherit}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
+.lucide{width:16px;height:16px;flex:none}
+.hidden{display:none!important}
 
-        /* Recommendation Cards Styling */
-        .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
-        .rec-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 1rem; overflow: hidden; transition: all 0.3s ease; }
-        .rec-card:hover { transform: translateY(-5px); border-color: #0891b2; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4); }
-        .rec-img-container { position: relative; height: 350px; overflow: hidden; }
-        .rec-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-        .rec-card:hover .rec-img { transform: scale(1.05); }
-        .rec-rating { position: absolute; top: 0.75rem; right: 0.75rem; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); padding: 0.25rem 0.5rem; border-radius: 0.5rem; color: #fbbf24; font-weight: 700; font-size: 0.875rem; display: flex; align-items: center; gap: 0.25rem; border: 1px solid rgba(251, 191, 36, 0.3); }
-        .rec-info { padding: 1.25rem; }
-        .rec-title { font-weight: 700; color: #fff; line-height: 1.3; font-size: 1.125rem; margin-bottom: 0.5rem; }
-        .rec-year { color: #64748b; font-weight: 400; margin-left: 0.25rem; }
-        .rec-reasons { margin-top: 1rem; border-top: 1px solid #1e293b; padding-top: 1rem; }
-        .rec-reason { color: #94a3b8; font-size: 0.875rem; line-height: 1.5; margin-bottom: 0.5rem; display: flex; gap: 0.5rem; }
-        .rec-reason::before { content: '•'; color: #0891b2; font-weight: bold; }
-        .rec-footer { padding: 1rem 1.25rem; background: rgba(30, 41, 59, 0.3); border-top: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
-        .rec-by { font-size: 0.75rem; color: #64748b; }
-        .rec-by span { color: #0891b2; font-weight: 600; }
-        .rec-votes { font-size: 0.75rem; color: #f43f5e; display: flex; align-items: center; gap: 0.25rem; font-weight: 600; }
-    </style>
+/* header */
+header.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--background) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
+.logo-mark{width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center}
+.logo-mark .lucide{width:18px;height:18px}
+.logo small{display:block;font-weight:500;color:var(--muted-foreground);font-size:11px;letter-spacing:0}
+nav.topnav{display:flex;gap:4px;margin-left:18px}
+nav.topnav a{padding:6px 12px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:500;color:var(--muted-foreground)}
+nav.topnav a:hover{background:var(--accent);color:var(--accent-foreground)}
+.spacer{flex:1}
+
+/* buttons / badges / inputs (shadcn variants) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid transparent;font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn-default{background:var(--primary);color:var(--primary-foreground)}
+.btn-default:hover{opacity:.88}
+.btn-outline{background:var(--background);border-color:var(--input);color:var(--foreground);box-shadow:var(--shadow)}
+.btn-outline:hover{background:var(--accent);color:var(--accent-foreground)}
+.btn-ghost{background:transparent;color:var(--muted-foreground)}
+.btn-ghost:hover{background:var(--accent);color:var(--accent-foreground)}
+.btn-sm{height:32px;padding:0 10px;font-size:13px;border-radius:7px}
+.btn-icon{width:36px;padding:0}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid var(--border);font-size:12px;font-weight:600;line-height:1.5;background:var(--background)}
+.badge-secondary{background:var(--secondary);color:var(--secondary-foreground);border-color:transparent}
+.badge-brand{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.badge .lucide{width:12px;height:12px}
+.input{height:38px;width:100%;padding:0 12px;border:1px solid var(--input);border-radius:8px;background:var(--background);color:var(--foreground);font:400 14px Inter,sans-serif;box-shadow:var(--shadow)}
+.input::placeholder{color:var(--muted-foreground)}
+.input:focus{outline:2px solid var(--ring);outline-offset:1px}
+.label{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);box-shadow:var(--shadow)}
+.separator{height:1px;background:var(--border);border:0;margin:0}
+.alert{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card)}
+.alert-destructive{border-color:color-mix(in srgb,var(--destructive) 45%,transparent);color:var(--destructive)}
+.skeleton{border-radius:8px;background:var(--muted);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* layout */
+.layout{max-width:1280px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+aside.sidebar{position:sticky;top:84px;align-self:start;padding:28px 0 40px;max-height:calc(100vh - 84px);overflow:auto}
+.side-title{font-size:13px;font-weight:600;margin:18px 0 6px}
+.side-title:first-child{margin-top:0}
+.side-link{display:flex;align-items:center;gap:8px;padding:5px 10px;margin:1px -10px;border-radius:7px;font-size:14px;color:var(--muted-foreground);text-decoration:none}
+.side-link:hover{background:var(--accent);color:var(--accent-foreground)}
+.side-link .lucide{width:15px;height:15px}
+main{padding:36px 0 80px;min-width:0}
+section{scroll-margin-top:84px}
+h1{font-size:clamp(30px,4.5vw,42px);line-height:1.12;letter-spacing:-.03em;margin:10px 0 12px;font-weight:800}
+h2{font-size:24px;letter-spacing:-.02em;margin:0 0 6px;font-weight:700;display:flex;align-items:center;gap:10px}
+h2 .lucide{width:22px;height:22px;color:var(--brand)}
+h3{font-size:16px;font-weight:600;margin:0}
+.lead{color:var(--muted-foreground);font-size:17px;max-width:68ch;margin:0 0 22px}
+.section-head{margin:52px 0 18px}
+.section-head p{color:var(--muted-foreground);margin:0;max-width:68ch}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pad{padding:20px}
+.feature .lucide{width:20px;height:20px;color:var(--brand)}
+.feature h3{margin:10px 0 4px}
+.feature p{margin:0;color:var(--muted-foreground);font-size:14px}
+pre.code{background:var(--code-bg);color:var(--code-fg);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;overflow:auto;font-size:13px;line-height:1.65;margin:0}
+.kbd-row{display:flex;gap:8px;align-items:stretch}
+.kbd-row .input{font-family:"JetBrains Mono",monospace;font-size:13px}
+
+/* endpoints */
+.endpoint{margin-bottom:14px;overflow:hidden}
+.endpoint-head{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.endpoint-head:hover{background:var(--accent)}
+.method{background:#16a34a;color:#fff;border-color:transparent;font-family:"JetBrains Mono",monospace}
+.dark .method{background:#22c55e;color:#052e16}
+.endpoint-path{font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:600;word-break:break-all}
+.endpoint-title{font-weight:600}
+.endpoint-desc{color:var(--muted-foreground);font-size:14px}
+.endpoint-body{border-top:1px solid var(--border);padding:18px;display:none}
+.endpoint.open .endpoint-body{display:block}
+.endpoint .chev{transition:transform .2s;color:var(--muted-foreground)}
+.endpoint.open .chev{transform:rotate(180deg)}
+.tester-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tester-row .input{flex:1;min-width:170px}
+.resp-meta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.resp-pre{max-height:420px;white-space:pre-wrap;word-break:break-word}
+.status-ok{color:#16a34a}.status-err{color:var(--destructive)}
+
+/* tabs + filters */
+.tabs{display:inline-flex;gap:2px;padding:4px;background:var(--muted);border-radius:10px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--muted-foreground);font:500 14px Inter,sans-serif;padding:6px 13px;border-radius:7px;cursor:pointer}
+.tab:hover{color:var(--foreground)}
+.tab[aria-selected="true"]{background:var(--background);color:var(--foreground);box-shadow:var(--shadow);font-weight:600}
+.chip{border:1px solid var(--input);background:var(--background);color:var(--muted-foreground);font:500 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer}
+.chip:hover{background:var(--accent);color:var(--accent-foreground)}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--primary-foreground);border-color:transparent}
+.filter-group{margin-top:14px}
+.filter-group .label{color:var(--muted-foreground)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+/* calendar cards */
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px;margin-top:18px}
+.drama{display:flex;flex-direction:column;overflow:hidden;text-decoration:none;transition:transform .18s,box-shadow .18s}
+.drama:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.poster{position:relative;aspect-ratio:2/3;background:var(--muted)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster .noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted-foreground)}
+.poster .noimg .lucide{width:36px;height:36px}
+.poster .air{position:absolute;top:8px;right:8px;background:rgb(9 9 11/.78);color:#fff;backdrop-filter:blur(4px)}
+.poster .rate{position:absolute;bottom:8px;left:8px;background:rgb(9 9 11/.78);color:#fbbf24;backdrop-filter:blur(4px)}
+.drama-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
+.drama-title{font-weight:600;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.drama-meta{color:var(--muted-foreground);font-size:12.5px;display:flex;align-items:center;gap:5px}
+.drama-meta .lucide{width:13px;height:13px}
+.empty{padding:48px 20px;text-align:center;color:var(--muted-foreground)}
+.empty .lucide{width:36px;height:36px;margin:0 auto 10px;display:block}
+footer{border-top:1px solid var(--border);padding:26px 20px;color:var(--muted-foreground);font-size:13.5px}
+.footer-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#back-to-top{position:fixed;right:18px;bottom:18px;z-index:40;box-shadow:var(--shadow-lg)}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;gap:0}
+  aside.sidebar{display:none}
+  nav.topnav{display:none}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  main{padding-top:24px}
+  .cal-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+}
+</style>
 </head>
-
-<body class="text-slate-300">
-
-    <!-- Header -->
-    <header class="sticky top-0 z-50 bg-slate-950/70 backdrop-blur-lg border-b border-slate-800">
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="#" class="flex items-center gap-3">
-                <svg class="w-7 h-7 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg>
-                <span class="font-bold text-lg text-white">MyDramaList API</span>
-            </a>
-            <div class="flex items-center space-x-4">
-                <a href="/static/index.html" class="text-sm font-medium text-slate-400 hover:text-white transition">API Docs</a>
-                <a href="/static/calendar.html" class="text-sm font-medium text-slate-400 hover:text-white transition">Calendar</a>
-                <a href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" class="text-slate-400 hover:text-white transition" aria-label="GitHub">
-                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.492.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd"></path></svg>
-                </a>
-            </div>
-        </nav>
-    </header>
-
-    <main class="container mx-auto px-6 py-16 lg:py-24 max-w-5xl">
-        <section class="hero-bg text-center mb-24">
-             <h1 class="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-br from-white to-slate-400 text-transparent bg-clip-text">
-                MyDramaList Unofficial API Docs
-            </h1>
-            <p class="text-lg md:text-xl text-slate-400 max-w-3xl mx-auto">
-                An unofficial, serverless web scraper for MyDramaList.com, designed for educational purposes and deployed on Vercel.
-            </p>
-             <div class="mt-8 font-mono text-sm inline-flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-full px-4 py-2">
-                <span class="text-slate-500">Base URL:</span>
-                <span id="base-url-display" class="text-cyan-400"></span>
-            </div>
-        </section>
-        
-        <!-- Info Cards Section -->
-        <section class="mb-16">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-bold text-white mb-4">Quick Start Guide</h2>
-                <p class="text-slate-400 max-w-2xl mx-auto">Choose a section below to learn more about the API features, setup process, and deployment options.</p>
-            </div>
-            
-            <div id="info-cards-container" class="grid md:grid-cols-3 gap-8">
-                <!-- Card 1: Core Features -->
-                <div class="info-card group cursor-pointer relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700/50 rounded-2xl p-8 transition-all duration-300 hover:border-cyan-500/30 hover:shadow-2xl hover:shadow-cyan-500/10" data-content="features-content">
-                    <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 border border-cyan-500/30 rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
-                            <svg class="w-8 h-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423L16.5 15.75l.394 1.183a2.25 2.25 0 001.423 1.423L19.5 18.75l-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors duration-300">Core Features</h3>
-                        <p class="text-slate-400 text-sm leading-relaxed mb-4">Discover the powerful capabilities and design principles behind this comprehensive API.</p>
-                        <div class="flex items-center text-cyan-400 text-sm font-medium group-hover:translate-x-1 transition-transform duration-300">
-                            Learn more
-                            <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Card 2: Getting Started -->
-                <div class="info-card group cursor-pointer relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700/50 rounded-2xl p-8 transition-all duration-300 hover:border-cyan-500/30 hover:shadow-2xl hover:shadow-cyan-500/10" data-content="getting-started-content">
-                    <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 border border-cyan-500/30 rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
-                            <svg class="w-8 h-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors duration-300">Getting Started</h3>
-                        <p class="text-slate-400 text-sm leading-relaxed mb-4">Set up your local development environment and understand the technology stack.</p>
-                        <div class="flex items-center text-cyan-400 text-sm font-medium group-hover:translate-x-1 transition-transform duration-300">
-                            Learn more
-                            <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Card 3: Deployment -->
-                <div class="info-card group cursor-pointer relative overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700/50 rounded-2xl p-8 transition-all duration-300 hover:border-cyan-500/30 hover:shadow-2xl hover:shadow-cyan-500/10" data-content="deployment-content">
-                    <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 border border-cyan-500/30 rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
-                            <svg class="w-8 h-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-white mb-3 group-hover:text-cyan-400 transition-colors duration-300">Deployment</h3>
-                        <p class="text-slate-400 text-sm leading-relaxed mb-4">Deploy your own instance on Vercel and contribute to the project development.</p>
-                        <div class="flex items-center text-cyan-400 text-sm font-medium group-hover:translate-x-1 transition-transform duration-300">
-                            Learn more
-                            <svg class="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Hidden Content Panels -->
-        <div id="content-panels">
-            <div id="features-content" class="content-panel overflow-hidden max-h-0 opacity-0">
-                <div class="bg-gradient-to-br from-slate-900/50 to-slate-800/30 border border-slate-700/50 rounded-2xl p-8 backdrop-blur-sm">
-                    <div class="flex items-center gap-4 mb-8">
-                        <div class="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 border border-cyan-500/30 rounded-xl">
-                            <svg class="w-6 h-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423L16.5 15.75l.394 1.183a2.25 2.25 0 001.423 1.423L19.5 18.75l-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-white mb-1">API Overview & Features</h2>
-                            <p class="text-slate-400 text-sm">Comprehensive guide to the API capabilities</p>
-                        </div>
-                    </div>
-                    
-                    <div class="space-y-6">
-                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
-                            <p class="text-slate-300 leading-relaxed mb-6">This API provides a serverless, RESTful interface for scraping public data. It is built for educational use, emphasizing responsible data retrieval. The API includes built-in rate-limiting and a modular design.</p>
-                            
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <div class="space-y-4">
-                                    <div class="flex items-start gap-3">
-                                        <div class="inline-flex items-center justify-center w-8 h-8 bg-cyan-500/20 border border-cyan-500/30 rounded-lg flex-shrink-0 mt-0.5">
-                                            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-semibold text-white text-sm">Comprehensive API</h4>
-                                            <p class="text-slate-400 text-sm">20 endpoints covering search (titles + people, with filters), details, cast, episodes (n, all), reviews, recommendations, people + photos, seasonal, lists, watchlists, calendar, top airing, birthdays, and news.</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-start gap-3">
-                                        <div class="inline-flex items-center justify-center w-8 h-8 bg-cyan-500/20 border border-cyan-500/30 rounded-lg flex-shrink-0 mt-0.5">
-                                            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-semibold text-white text-sm">Serverless on Vercel</h4>
-                                            <p class="text-slate-400 text-sm">Optimized for fast, scalable, and cost-effective serverless deployment.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="space-y-4">
-                                    <div class="flex items-start gap-3">
-                                        <div class="inline-flex items-center justify-center w-8 h-8 bg-cyan-500/20 border border-cyan-500/30 rounded-lg flex-shrink-0 mt-0.5">
-                                            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-semibold text-white text-sm">Respectful Rate Limiting</h4>
-                                            <p class="text-slate-400 text-sm">A shared upstream rate limiter plus per-endpoint caching protects the source website and keeps responses fast.</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-start gap-3">
-                                        <div class="inline-flex items-center justify-center w-8 h-8 bg-cyan-500/20 border border-cyan-500/30 rounded-lg flex-shrink-0 mt-0.5">
-                                            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                            </svg>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-semibold text-white text-sm">Consistent Error Handling</h4>
-                                            <p class="text-slate-400 text-sm">Predictable JSON error responses with proper HTTP status codes.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
-                            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                                <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-                                </svg>
-                                Response Formats
-                            </h3>
-                            <div class="grid md:grid-cols-2 gap-6">
-                                <div class="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
-                                    <div class="flex items-center gap-2 mb-3">
-                                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
-                                        <h4 class="font-semibold text-white text-sm">Success (Search)</h4>
-                                    </div>
-                                    <pre class="!mt-0 !mb-0 !bg-transparent !border-none !p-0"><code class="language-json text-xs">{
-  "results": [{"title": "My Demon", "slug": "..."}],
-  "total": 1
-}</code></pre>
-                                </div>
-                                <div class="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
-                                    <div class="flex items-center gap-2 mb-3">
-                                        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
-                                        <h4 class="font-semibold text-white text-sm">Error (404)</h4>
-                                    </div>
-                                    <pre class="!mt-0 !mb-0 !bg-transparent !border-none !p-0"><code class="language-json text-xs">{
-  "code": 404,
-  "error": true,
-  "description": "404 Not Found"
-}</code></pre>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="getting-started-content" class="content-panel overflow-hidden max-h-0 opacity-0">
-                <div class="bg-gradient-to-br from-slate-900/50 to-slate-800/30 border border-slate-700/50 rounded-2xl p-8 backdrop-blur-sm">
-                    <div class="flex items-center gap-4 mb-8">
-                        <div class="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 border border-cyan-500/30 rounded-xl">
-                            <svg class="w-6 h-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-white mb-1">Local Development Setup</h2>
-                            <p class="text-slate-400 text-sm">Get started with local development and testing</p>
-                        </div>
-                    </div>
-                    
-                    <div class="space-y-6">
-                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
-                            <p class="text-slate-300 leading-relaxed mb-6">To run the API on your local machine for testing or development, follow these steps.</p>
-                            
-                            <div class="grid md:grid-cols-2 gap-8">
-                                <div class="space-y-4">
-                                    <h3 class="text-lg font-semibold text-white flex items-center gap-2">
-                                        <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                                        </svg>
-                                        Technology Stack
-                                    </h3>
-                                    <div class="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
-                                        <h4 class="font-semibold text-white text-sm mb-3">Core Technologies</h4>
-                                        <ul class="text-slate-400 text-sm space-y-2">
-                                            <li class="flex items-center gap-2">
-                                                <div class="w-2 h-2 bg-cyan-400 rounded-full"></div>
-                                                Python 3.12, FastAPI, Uvicorn
-                                            </li>
-                                            <li class="flex items-center gap-2">
-                                                <div class="w-2 h-2 bg-cyan-400 rounded-full"></div>
-                                                BeautifulSoup4, Requests
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                <div class="space-y-4">
-                                    <h3 class="text-lg font-semibold text-white flex items-center gap-2">
-                                        <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v6H8V5z" />
-                                        </svg>
-                                        Project Structure
-                                    </h3>
-                                    <div class="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
-                                        <pre class="!mt-0 !mb-0 !bg-transparent !border-none !p-0"><code class="font-mono text-xs text-slate-300">project_root/
-├── main.py & scraper.py
-└── requirements.txt ...</code></pre>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
-                            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                                <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                Setup Commands
-                            </h3>
-                            <pre class="!mt-0 !mb-0 !bg-slate-900/50 !border !border-slate-700/50 !rounded-lg !p-4"><code class="language-bash text-xs"># 1. Clone the repository
-git clone https://github.com/B1PL0B/MyDramaList-Unofficial-API.git
-cd MyDramaList-Unofficial-API
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Run the development server
-uvicorn main:app --reload</code></pre>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="deployment-content" class="content-panel overflow-hidden max-h-0 opacity-0">
-                <div class="bg-gradient-to-br from-slate-900/50 to-slate-800/30 border border-slate-700/50 rounded-2xl p-8 backdrop-blur-sm">
-                    <div class="flex items-center gap-4 mb-8">
-                        <div class="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 border border-cyan-500/30 rounded-xl">
-                            <svg class="w-6 h-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-white mb-1">Deployment & Contribution</h2>
-                            <p class="text-slate-400 text-sm">Deploy on Vercel and contribute to the project</p>
-                        </div>
-                    </div>
-                    
-                    <div class="space-y-6">
-                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
-                            <p class="text-slate-300 leading-relaxed mb-6">This project is optimized for deployment on Vercel. For heavy usage, please fork the repository and deploy your own instance.</p>
-                            
-                            <div class="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-xl p-6">
-                                <div class="flex items-start gap-4">
-                                    <div class="inline-flex items-center justify-center w-10 h-10 bg-amber-500/20 border border-amber-500/30 rounded-lg flex-shrink-0">
-                                        <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-white mb-2">Usage & Contribution Notice</h4>
-                                        <p class="text-slate-400 text-sm mb-4">Please deploy your own instance from the GitHub repo for personal use. If you discover bugs or have improvements, submit a pull request.</p>
-                                        <a href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300 transition-colors">
-                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                                                <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.492.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            Fork on GitHub
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                            </svg>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
-                            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                                <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                                Vercel Deployment Guide
-                            </h3>
-                            <pre class="!mt-0 !mb-4 !bg-slate-900/50 !border !border-slate-700/50 !rounded-lg !p-4"><code class="language-bash text-xs"># 1. Install Vercel CLI globally
-npm install -g vercel
-
-# 2. Navigate to project root and deploy
-vercel --prod</code></pre>
-                            <p class="text-slate-400 text-sm">Follow the CLI prompts to link and deploy the project. Vercel will automatically handle the Python serverless environment configuration from <code class="bg-slate-700/50 px-2 py-1 rounded text-xs">vercel.json</code>.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- API Endpoints Section -->
-        <section id="api-endpoints" class="mt-24">
-            <h2 class="text-3xl font-bold text-white text-center">API Endpoints</h2>
-            <div class="mt-6 max-w-md mx-auto">
-                <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase" for="api-key-input">API Key (only if this deployment requires one)</label>
-                <input type="password" id="api-key-input" autocomplete="off" class="w-full bg-slate-800 border border-slate-700 rounded-md py-2 px-3 text-sm text-white placeholder-slate-500 focus:ring-1 focus:ring-cyan-500 outline-none transition" placeholder="x-api-key value — kept in this tab session only" />
-            </div>
-            <div class="mt-12 space-y-8">
-                <!-- Endpoint cards will be injected here -->
-            </div>
-        </section>
-        
-    </main>
-    
-    <footer class="border-t border-slate-800 mt-20">
-        <div class="container mx-auto px-6 py-8 text-center text-slate-500 text-sm">
-             <p>© 2024 MyDramaList Unofficial API. Built for educational purposes.</p>
-             <p class="mt-1">This project is not affiliated with MyDramaList.com. All data belongs to its respective owners.</p>
-        </div>
-    </footer>
-    
-    <button id="back-to-top" class="fixed bottom-5 right-5 p-3 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 hover:bg-cyan-500/20 transition-all duration-300 opacity-0 pointer-events-none -translate-y-4" aria-label="Back to top">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l7-7 7 7M5 19l7-7 7 7"></path></svg>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="#top" aria-label="MyDramaList Unofficial API home">
+      <span class="logo-mark"><i data-lucide="clapperboard"></i></span>
+      <span>MDL API<small>Unofficial · Beta</small></span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#overview">Overview</a><a href="#endpoints">Endpoints</a>
+      <a href="#calendar">Calendar</a><a href="#setup">Setup</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" rel="noopener"><i data-lucide="github"></i>GitHub</a>
+    <button id="theme-toggle" class="btn btn-outline btn-icon" type="button" aria-label="Toggle light and dark mode" title="Toggle theme">
+      <i data-lucide="sun" id="icon-sun"></i><i data-lucide="moon" id="icon-moon" class="hidden"></i>
     </button>
-    
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Use the window's origin as the base URL for API requests.
-            const apiUrl = window.location.origin;
+  </div>
+</header>
 
-            // Escape scraped/API content before injecting it via innerHTML.
-            function escapeHtml(value) {
-                return String(value ?? '').replace(/[&<>"']/g, ch => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                }[ch]));
-            }
+<div class="layout" id="top">
+<aside class="sidebar" aria-label="Documentation">
+  <p class="side-title">Getting started</p>
+  <a class="side-link" href="#overview"><i data-lucide="book-open"></i>Overview</a>
+  <a class="side-link" href="#quick-start"><i data-lucide="rocket"></i>Quick start</a>
+  <a class="side-link" href="#calendar"><i data-lucide="calendar-days"></i>Airing calendar</a>
+  <a class="side-link" href="#setup"><i data-lucide="terminal"></i>Setup &amp; deployment</a>
+  <p class="side-title">Endpoints</p>
+  <div id="side-endpoints"></div>
+</aside>
 
-            // Optional API key (only needed when the deployment sets MDL_API_KEY).
-            // Stored in sessionStorage only — never persisted beyond the tab session.
-            function apiHeaders() {
-                const key = sessionStorage.getItem('mdl_api_key');
-                return key ? { 'x-api-key': key } : {};
-            }
-            const apiKeyInput = document.getElementById('api-key-input');
-            if (apiKeyInput) {
-                apiKeyInput.value = sessionStorage.getItem('mdl_api_key') || '';
-                apiKeyInput.addEventListener('change', () => {
-                    const v = apiKeyInput.value.trim();
-                    if (v) sessionStorage.setItem('mdl_api_key', v);
-                    else sessionStorage.removeItem('mdl_api_key');
-                });
-            }
+<main>
+<section id="overview">
+  <div class="hero-badges">
+    <span class="badge badge-brand"><i data-lucide="sparkles"></i>v1.2.0-beta</span>
+    <span class="badge badge-secondary">19 endpoints</span>
+    <span class="badge badge-secondary">FastAPI</span>
+    <span class="badge badge-secondary">Serverless on Vercel</span>
+  </div>
+  <h1>MyDramaList data, as a clean JSON API.</h1>
+  <p class="lead">Search titles and people, pull drama details, cast, episodes, reviews and recommendations, and browse what is airing this week — every endpoint below can be tried live, right from this page.</p>
 
-            // Dynamically set the displayed base URL in the hero section.
-            const baseUrlDisplay = document.getElementById('base-url-display');
-            if (baseUrlDisplay) {
-                baseUrlDisplay.textContent = apiUrl;
-            }
-            
-            const endpointsContainer = document.querySelector('#api-endpoints > div');
-            
-            const endpoints = [
-                { id: 'search', title: 'Search Dramas', method: 'GET', path: '/api/search/q/{param}', description: 'Search for dramas by title. Returns a list of matching titles.', param_placeholder: 'my demon' },
-                { id: 'details', title: 'Get Drama Details', method: 'GET', path: '/api/id/{param}', description: 'Get detailed information for a specific drama using its slug.', param_placeholder: '746993-my-demon' },
-                { id: 'recs', title: 'Get Recommendations', method: 'GET', path: '/api/id/{param}/recs', description: 'Get drama recommendations for a specific drama using its slug.', param_placeholder: '21465-my-secret-romance' },
-                { id: 'cast', title: 'Get Cast & Crew', method: 'GET', path: '/api/id/{param}/cast', description: 'Get cast and crew information, grouped by their roles.', param_placeholder: '746993-my-demon' },
-                { id: 'episodes', title: 'Get Episodes', method: 'GET', path: '/api/id/{param}/episodes', description: 'Get episode list, including titles and air dates.', param_placeholder: '58651-run-on' },
-                { id: 'episode_n', title: 'Get Episode {N}', method: 'GET', path: '/api/id/{param}/episodes/{n}', description: 'Get full details for a single episode: description, cover image, rating, and air date. Provide slug and episode number.', param_placeholder: '58651-run-on', param2_placeholder: '1', has_two_params: true },
-                { id: 'episodes_all', title: 'Get All Episodes (Enriched)', method: 'GET', path: '/api/id/{param}/episodes/all', description: 'Get all episodes enriched with description and cover image by concurrently visiting each episode page.', param_placeholder: '58651-run-on' },
-                { id: 'reviews', title: 'Get Reviews', method: 'GET', path: '/api/id/{param}/reviews', description: 'Get user reviews for a specific drama.', param_placeholder: '746993-my-demon' },
-                { id: 'people', title: 'Get Person Details', method: 'GET', path: '/api/people/{param}', description: 'Get details for a specific person (actor, director, etc.).', param_placeholder: '14472-song-kang' },
-                { id: 'seasonal', title: 'Get Seasonal Dramas', method: 'GET', path: '/api/seasonal/{param}', description: 'Get top dramas for a specific year and quarter (1-4). Format: {year}/{quarter}.', param_placeholder: '2023/4' },
-                { id: 'list', title: 'Get Drama List', method: 'GET', path: '/api/list/{param}', description: 'Get items from a user-created public list by its ID.', param_placeholder: '19BvZ0eL' },
-                { id: 'dramalist', title: 'Get User Watchlist', method: 'GET', path: '/api/dramalist/{param}', description: 'Get the public watchlist for a specific user.', param_placeholder: '9324969' },
-                { id: 'calendar', title: 'Get Airing Calendar', method: 'GET', path: '/api/calendar', description: 'Get currently airing dramas grouped by day of the week (Monday–Sunday), with the date for each day.', param_placeholder: '' },
-                { id: 'people_search', title: 'Search People', method: 'GET', path: '/api/search/people/{param}', description: 'Search actors, directors and other people by name.', param_placeholder: 'song kang' },
-                { id: 'people_photos', title: 'Get Person Photos', method: 'GET', path: '/api/people/{param}/photos', description: 'Full-size photos from a person\'s gallery (limit query param, max 60).', param_placeholder: '14472-song-kang' },
-                { id: 'top_airing', title: 'Top Airing Shows', method: 'GET', path: '/api/top-airing', description: 'Currently top airing shows from the MyDramaList homepage, with rating and watcher counts.', param_placeholder: '' },
-                { id: 'birthdays', title: 'Today\'s Birthdays', method: 'GET', path: '/api/birthdays', description: 'People celebrating a birthday today, from the MyDramaList homepage.', param_placeholder: '' },
-                { id: 'news', title: 'Latest News', method: 'GET', path: '/api/news', description: 'Latest MyDramaList news and editorial articles.', param_placeholder: '' },
-                { id: 'health', title: 'Health Check', method: 'GET', path: '/api/health', description: 'A simple health check endpoint to verify API status.', param_placeholder: '' },
-            ];
-            
-            endpointsContainer.innerHTML = endpoints.map(ep => {
-                const hasParam = ep.path.includes('{param}') || ep.path.includes('{n}');
-                return `
-                <div id="endpoint-${ep.id}" class="bg-slate-900/50 border border-slate-800 rounded-xl overflow-hidden">
-                    <div class="p-6 flex flex-col md:flex-row md:justify-between md:items-start">
-                        <div>
-                             <div class="flex items-center gap-4 mb-1">
-                                 <span class="bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-bold text-xs font-mono px-2.5 py-1 rounded-full">${ep.method}</span>
-                                 <h3 class="text-xl font-semibold text-white !my-0">${escapeHtml(ep.title)}</h3>
-                             </div>
-                             <p class="text-slate-400 text-sm mt-2 mb-4">${escapeHtml(ep.description)}</p>
-                             <code class="text-slate-400 text-sm">${ep.path}</code>
-                        </div>
-                        <div class="mt-4 md:mt-0 flex-shrink-0">
-                             <button data-endpoint-id="${ep.id}" class="try-it-btn flex items-center gap-2 font-semibold text-sm px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors">
-                                Try it Out
-                                <svg class="chevron w-4 h-4 transition-transform" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
-                             </button>
-                        </div>
-                    </div>
-                    <div id="tester-${ep.id}" class="tester-panel hidden border-t border-slate-800">
-                         <div class="p-6 space-y-4">
-                             ${ep.has_two_params ? `
-                             <div class="grid grid-cols-2 gap-3">
-                                 <div>
-                                     <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase" for="input-${ep.id}">Slug</label>
-                                     <input type="text" id="input-${ep.id}" class="w-full bg-slate-800 border border-slate-700 rounded-md py-2 px-3 text-sm text-white placeholder-slate-500 focus:ring-1 focus:ring-cyan-500 outline-none transition" placeholder="${ep.param_placeholder}" />
-                                 </div>
-                                 <div>
-                                     <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase" for="input2-${ep.id}">Episode #</label>
-                                     <input type="number" id="input2-${ep.id}" min="1" class="w-full bg-slate-800 border border-slate-700 rounded-md py-2 px-3 text-sm text-white placeholder-slate-500 focus:ring-1 focus:ring-cyan-500 outline-none transition" placeholder="${ep.param2_placeholder}" />
-                                 </div>
-                             </div>` : hasParam ? `<div>
-                                 <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase" for="input-${ep.id}">Parameter</label>
-                                 <input type="text" id="input-${ep.id}" class="w-full bg-slate-800 border border-slate-700 rounded-md py-2 px-3 text-sm text-white placeholder-slate-500 focus:ring-1 focus:ring-cyan-500 outline-none transition" placeholder="${ep.param_placeholder}" />
-                             </div>` : ''}
-                             <button data-endpoint-id="${ep.id}" class="send-btn w-full text-center bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-semibold py-2 px-4 rounded-md text-sm transition-colors">
-                                 Send Request
-                             </button>
-                         </div>
-                         <div class="relative bg-gradient-to-br from-slate-950 to-slate-900 border-t border-slate-800">
-                            
-                            <!-- Response Content -->
-                            <div class="relative response-content">
-                                <div class="response-container bg-slate-900 border border-slate-700 rounded-lg mx-4 mb-4 overflow-hidden">
-                                    <div class="response-header bg-slate-800 border-b border-slate-700 px-4 py-2 flex items-center justify-between">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-2 h-2 bg-slate-500 rounded-full"></div>
-                                            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wide">JSON Response</span>
-                                        </div>
-                                        <div class="flex items-center gap-2">
-                                            <div class="flex items-center gap-1 mr-2">
-                                                <div class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse"></div>
-                                                <span class="text-xs text-slate-500">Live</span>
-                                            </div>
-                                            <button title="Format JSON" class="format-btn p-1.5 text-slate-400 hover:text-cyan-400 rounded-md transition hover:bg-slate-700/50">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 019.75 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 018.25 20.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-                                                </svg>
-                                            </button>
-                                            <button title="Copy Response" class="copy-btn p-1.5 text-slate-400 hover:text-cyan-400 rounded-md transition hover:bg-slate-700/50">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a2.25 2.25 0 01-2.25 2.25h-1.5a2.25 2.25 0 01-2.25-2.25v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="response-body relative">
-                                        <div class="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-900 to-transparent pointer-events-none z-10"></div>
-                                        <div class="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-900 to-transparent pointer-events-none z-10"></div>
-                                        <pre class="max-h-96 overflow-auto !bg-transparent p-6 !my-0 language-json relative response-panel bg-slate-900"><code id="response-${ep.id}" class="response-code">{"status": "Awaiting request..."}</code></pre>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Response Footer -->
-                            <div class="flex items-center justify-between px-4 py-2 border-t border-slate-800 bg-slate-900/30">
-                                <div class="flex items-center gap-4 text-xs text-slate-500">
-                                    <span class="flex items-center gap-1">
-                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <span class="response-time">Ready</span>
-                                    </span>
-                                    <span class="flex items-center gap-1">
-                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-                                        </svg>
-                                        <span class="response-size">0 B</span>
-                                    </span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <div class="w-2 h-2 bg-green-500 rounded-full response-status"></div>
-                                    <span class="text-xs text-slate-400 response-status-text">Ready</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="visual-preview-${ep.id}" class="hidden border-t border-slate-800">
-                           <button class="visual-preview-toggle w-full flex items-center gap-2 px-4 py-3 hover:bg-slate-800/50 transition-colors" aria-expanded="false">
-                               <svg class="visual-preview-chevron w-3.5 h-3.5 text-slate-500 transition-transform duration-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                               <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Visual Preview</h4>
-                               <div class="h-px flex-1 bg-slate-800"></div>
-                           </button>
-                           <div class="visual-content hidden px-4 pb-4"></div>
-                        </div>
-                    </div>
-                </div>`;
-            }).join('');
-            
-            document.body.addEventListener('click', async e => {
-                const target = e.target;
-                const tryItButton = target.closest('.try-it-btn');
-                const sendButton = target.closest('.send-btn');
-                const copyButton = target.closest('.copy-btn');
-                const visualToggle = target.closest('.visual-preview-toggle');
-                const infoCard = target.closest('.info-card');
+  <div class="grid-3">
+    <div class="card pad feature"><i data-lucide="badge-check"></i><h3>Verified responses</h3><p>The returned page's canonical ID is checked against your request — a bad slug returns 404 instead of the wrong title.</p></div>
+    <div class="card pad feature"><i data-lucide="database-zap"></i><h3>Cached &amp; rate-limited</h3><p>TTL cache with stale-if-error, <code>X-Cache</code> headers, and a shared upstream limiter that honours <code>Retry-After</code>.</p></div>
+    <div class="card pad feature"><i data-lucide="braces"></i><h3>Typed JSON</h3><p>Pydantic response models, numeric <code>*_value</code> fields, pagination, and one consistent error envelope.</p></div>
+  </div>
+</section>
 
-                if (visualToggle) {
-                    const content = visualToggle.nextElementSibling;
-                    const chevron = visualToggle.querySelector('.visual-preview-chevron');
-                    const isOpen = !content.classList.contains('hidden');
-                    content.classList.toggle('hidden', isOpen);
-                    chevron.style.transform = isOpen ? '' : 'rotate(90deg)';
-                    visualToggle.setAttribute('aria-expanded', String(!isOpen));
-                }
+<section id="quick-start">
+  <div class="section-head"><h2><i data-lucide="rocket"></i>Quick start</h2>
+  <p>Point your client at this deployment's base URL. Slugs use the <code>{id}-{name}</code> format — search first if you only have a title.</p></div>
+  <div class="grid-2">
+    <div class="card pad">
+      <label class="label" for="base-url-display"><i data-lucide="globe"></i>Base URL</label>
+      <div class="kbd-row">
+        <input class="input" id="base-url-display" readonly value="">
+        <button class="btn btn-outline" type="button" id="copy-base"><i data-lucide="copy"></i>Copy</button>
+      </div>
+      <p style="color:var(--muted-foreground);font-size:13.5px;margin:12px 0 0">Example: <code id="example-url">/api/search/q/my%20demon</code></p>
+    </div>
+    <div class="card pad">
+      <label class="label" for="api-key-input"><i data-lucide="key-round"></i>API key <span class="badge badge-secondary">optional</span></label>
+      <input class="input" id="api-key-input" type="password" autocomplete="off" placeholder="Sent as x-api-key header">
+      <p style="color:var(--muted-foreground);font-size:13.5px;margin:12px 0 0">Only needed when the deployment sets <code>MDL_API_KEY</code>. Stored in this tab's session only; the health endpoint stays open either way.</p>
+    </div>
+  </div>
+</section>
 
-                if (infoCard) {
-                    const contentId = infoCard.dataset.content;
-                    const panel = document.getElementById(contentId);
-                    const isActive = infoCard.classList.contains('active');
-                    
-                    document.querySelectorAll('.info-card').forEach(c => c.classList.remove('active'));
-                    document.querySelectorAll('.content-panel').forEach(p => {
-                        p.style.maxHeight = '0px';
-                        p.style.opacity = '0';
-                        p.style.marginTop = '0';
-                    });
-                    
-                    if (!isActive) {
-                        infoCard.classList.add('active');
-                        panel.style.maxHeight = panel.scrollHeight + 'px';
-                        panel.style.opacity = '1';
-                        panel.style.marginTop = '2rem';
-                        Prism.highlightAll();
-                        
-                        setTimeout(() => {
-                            panel.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
-                        }, 100);
-                    }
-                }
-                
-                if (tryItButton) {
-                    const endpointId = tryItButton.dataset.endpointId;
-                    const testerPanel = document.getElementById(`tester-${endpointId}`);
-                    testerPanel.classList.toggle('hidden');
-                    tryItButton.querySelector('.chevron').classList.toggle('rotate-180');
-                    testerPanel.classList.toggle('active', !testerPanel.classList.contains('hidden'));
-                }
+<section id="endpoints">
+  <div class="section-head"><h2><i data-lucide="plug-zap"></i>API endpoints</h2>
+  <p>All 19 endpoints, each with a live tester. Expand one, fill in the parameter if it needs one, and send — the response, status, time and size appear inline.</p></div>
+  <div id="api-endpoints"></div>
+</section>
 
-                if (sendButton) {
-                    const endpointId = sendButton.dataset.endpointId;
-                    const endpoint = endpoints.find(ep => ep.id === endpointId);
-                    const responseCodeEl = document.getElementById(`response-${endpointId}`);
-                    const inputField = document.getElementById(`input-${endpointId}`);
-                    const testerPanel = document.getElementById(`tester-${endpointId}`);
-                    
-                    const responseTime = testerPanel.querySelector('.response-time');
-                    const responseSize = testerPanel.querySelector('.response-size');
-                    const responseStatus = testerPanel.querySelector('.response-status');
-                    const responseStatusText = testerPanel.querySelector('.response-status-text');
-                    
-                    const placeholder = inputField ? inputField.placeholder : '';
-                    const inputValue = inputField ? inputField.value.trim() || placeholder : '';
-                    
-                    let fullUrl;
-                    if (endpoint.has_two_params) {
-                        const input2 = document.getElementById(`input2-${endpointId}`);
-                        const epNum = input2 ? (input2.value.trim() || input2.placeholder) : '1';
-                        fullUrl = apiUrl + endpoint.path
-                            .replace('{param}', encodeURIComponent(inputValue))
-                            .replace('{n}', encodeURIComponent(epNum));
-                    } else {
-                        fullUrl = apiUrl + endpoint.path.replace('{param}', encodeURIComponent(inputValue));
-                    }
-                    
-                    sendButton.disabled = true; 
-                    sendButton.textContent = 'Fetching...';
-                    responseCodeEl.textContent = '// Sending request...';
-                    responseTime.textContent = 'Loading...';
-                    responseSize.textContent = '0 B';
-                    responseStatus.className = 'w-2 h-2 bg-yellow-500 rounded-full response-status animate-pulse';
-                    responseStatusText.textContent = 'Loading';
-                    Prism.highlightElement(responseCodeEl);
-                    
-                    const startTime = Date.now();
-                    
-                    try {
-                        const response = await fetch(fullUrl, { headers: apiHeaders() });
-                        const data = await response.json();
-                        const endTime = Date.now();
-                        const responseTimeMs = endTime - startTime;
-                        
-                        const jsonString = JSON.stringify(data, null, 2);
-                        const responseSizeBytes = new Blob([jsonString]).size;
-                        
-                        const formatBytes = (bytes) => {
-                            if (bytes === 0) return '0 B';
-                            const k = 1024;
-                            const sizes = ['B', 'KB', 'MB', 'GB'];
-                            const i = Math.floor(Math.log(bytes) / Math.log(k));
-                            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-                        };
-                        
-                        responseCodeEl.textContent = jsonString;
-                        responseTime.textContent = `${responseTimeMs}ms`;
-                        responseSize.textContent = formatBytes(responseSizeBytes);
-                        responseStatus.className = `w-2 h-2 rounded-full response-status ${response.ok ? 'bg-green-500' : 'bg-red-500'}`;
-                        responseStatusText.textContent = response.statusText || (response.ok ? 'Success' : 'Error');
+<section id="calendar">
+  <div class="section-head"><h2><i data-lucide="calendar-days"></i>Currently airing</h2>
+  <p>This week's airing schedule from MyDramaList, grouped by day. Pick a day, narrow by country or type, and tap a poster to open it on MyDramaList.</p></div>
 
-                        // --- Visual Rendering for Recommendations ---
-                        const visualPreview = document.getElementById(`visual-preview-${endpointId}`);
-                        const visualContent = visualPreview.querySelector('.visual-content');
-                        
-                        if (endpointId === 'recs' && response.ok && data.recommendations) {
-                            visualPreview.classList.remove('hidden');
-                            visualContent.innerHTML = `<div class="rec-grid">
-                                ${data.recommendations.map(rec => `
-                                    <div class="rec-card">
-                                        <div class="rec-img-container">
-                                            <img src="${escapeHtml(rec.image || 'https://via.placeholder.com/300x450?text=No+Poster')}" class="rec-img" loading="lazy">
-                                            ${rec.rating ? `
-                                            <div class="rec-rating">
-                                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-                                                ${escapeHtml(rec.rating)}
-                                            </div>` : ''}
-                                        </div>
-                                        <div class="rec-info">
-                                            <h3 class="rec-title">
-                                                <a href="${escapeHtml(rec.url || '#')}" target="_blank" class="hover:text-cyan-400 transition-colors">
-                                                    ${escapeHtml(rec.title)} <span class="rec-year">(${escapeHtml(rec.year || 'N/A')})</span>
-                                                </a>
-                                            </h3>
-                                            <div class="rec-reasons">
-                                                ${rec.reasons.map(r => `<div class="rec-reason">${escapeHtml(r)}</div>`).join('')}
-                                            </div>
-                                        </div>
-                                        <div class="rec-footer">
-                                            <div class="rec-by">Recommended by <span>${escapeHtml(rec.recommended_by || 'Anonymous')}</span></div>
-                                            <div class="rec-votes">
-                                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" /></svg>
-                                                ${escapeHtml(rec.votes || '0')}
-                                            </div>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>`;
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">
+    <span class="badge badge-secondary" id="total-badge"><i data-lucide="tv"></i>Loading…</span>
+    <span class="badge hidden" id="cache-badge"></span>
+    <span class="spacer"></span>
+    <button class="btn btn-outline btn-sm" type="button" id="cal-refresh"><i data-lucide="refresh-cw"></i>Refresh</button>
+  </div>
 
-                        } else if (endpointId === 'episode_n' && response.ok && data.episode_number) {
-                            // --- Visual preview for single episode ---
-                            visualPreview.classList.remove('hidden');
-                            visualContent.innerHTML = `
-                                <div class="flex gap-6 mt-2 p-4 bg-slate-800/50 border border-slate-700/50 rounded-xl">
-                                    ${data.image ? `<img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}" class="w-32 h-44 object-cover rounded-lg flex-shrink-0 border border-slate-700">` : `<div class="w-32 h-44 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0"><svg class="w-8 h-8 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg></div>`}
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex items-center gap-2 mb-1">
-                                            <span class="text-xs font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full">Ep ${escapeHtml(data.episode_number)}</span>
-                                            ${data.season ? `<span class="text-xs text-slate-500">Season ${escapeHtml(data.season)}</span>` : ''}
-                                            ${data.rating ? `<span class="text-xs font-bold text-amber-400 ml-auto flex items-center gap-1">⭐ ${escapeHtml(data.rating)}</span>` : ''}
-                                        </div>
-                                        <h3 class="text-white font-bold text-base mb-1 leading-tight">${escapeHtml(data.title)}</h3>
-                                        ${data.air_date ? `<p class="text-xs text-slate-500 mb-3">📅 Aired: ${escapeHtml(data.air_date)}</p>` : ''}
-                                        <p class="text-slate-400 text-sm leading-relaxed line-clamp-4">${data.description ? escapeHtml(data.description) : '<em class="text-slate-600">No description available.</em>'}</p>
-                                        ${data.url ? `<a href="${escapeHtml(data.url)}" target="_blank" class="inline-flex items-center gap-1 mt-3 text-xs text-cyan-400 hover:text-cyan-300 transition-colors font-medium">View on MDL →</a>` : ''}
-                                    </div>
-                                </div>`;
+  <div class="alert alert-destructive hidden" id="error-banner" role="alert" style="margin-bottom:14px">
+    <i data-lucide="circle-alert"></i>
+    <div><strong>Couldn't load the calendar.</strong><div id="error-text" style="font-size:14px"></div></div>
+  </div>
 
-                        } else if (endpointId === 'episodes_all' && response.ok && data.episodes && data.episodes.length) {
-                            // --- Visual preview for all episodes ---
-                            visualPreview.classList.remove('hidden');
-                            visualContent.innerHTML = `
-                                <div class="mt-2 space-y-3">
-                                    ${data.episodes.map(ep => `
-                                    <div class="flex gap-4 p-3 bg-slate-800/50 border border-slate-700/50 rounded-xl hover:border-cyan-500/30 transition-colors">
-                                        ${ep.image ? `<img src="${escapeHtml(ep.image)}" alt="${escapeHtml(ep.title)}" class="w-16 h-24 object-cover rounded-md flex-shrink-0 border border-slate-700">` : `<div class="w-16 h-24 bg-slate-700 rounded-md flex items-center justify-center flex-shrink-0 text-slate-500 text-xs font-bold">${escapeHtml(ep.episode_number)}</div>`}
-                                        <div class="flex-1 min-w-0">
-                                            <div class="flex items-center gap-2 mb-0.5">
-                                                <span class="text-xs font-bold text-cyan-400">Ep ${escapeHtml(ep.episode_number)}</span>
-                                                ${ep.rating ? `<span class="text-xs text-amber-400">⭐ ${escapeHtml(ep.rating)}</span>` : ''}
-                                                ${ep.air_date ? `<span class="text-xs text-slate-500 ml-auto">📅 ${escapeHtml(ep.air_date)}</span>` : ''}
-                                            </div>
-                                            <p class="text-sm font-semibold text-white mb-1 truncate">${escapeHtml(ep.title)}</p>
-                                            <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">${ep.description ? escapeHtml(ep.description) : '<em class="text-slate-600">No description.</em>'}</p>
-                                        </div>
-                                    </div>`).join('')}
-                                </div>`;
+  <div class="tabs" id="day-tabs" role="tablist" aria-label="Day of week"></div>
 
-                        } else {
-                            visualPreview.classList.add('hidden');
-                        }
-                        
-                    } catch (error) {
-                        const endTime = Date.now();
-                        const responseTimeMs = endTime - startTime;
-                        
-                        responseCodeEl.textContent = JSON.stringify({ error: "API Fetch Failed", message: error.message }, null, 2);
-                        responseTime.textContent = `${responseTimeMs}ms`;
-                        responseSize.textContent = '0 B';
-                        responseStatus.className = 'w-2 h-2 bg-red-500 rounded-full response-status';
-                        responseStatusText.textContent = 'Client Error';
-                    } finally {
-                        Prism.highlightElement(responseCodeEl);
-                        sendButton.disabled = false; 
-                        sendButton.textContent = 'Send Request';
-                    }
-                }
+  <div class="filter-group">
+    <span class="label"><i data-lucide="globe-2"></i>Country</span>
+    <div class="chips" id="country-chips"></div>
+  </div>
+  <div class="filter-group">
+    <span class="label"><i data-lucide="clapperboard"></i>Type</span>
+    <div class="chips" id="type-chips"></div>
+  </div>
 
-                if (copyButton) {
-                    const testerPanel = copyButton.closest('.tester-panel');
-                    const code = testerPanel.querySelector('.response-code');
-                    navigator.clipboard.writeText(code.textContent);
-                    const originalIcon = copyButton.innerHTML;
-                    copyButton.innerHTML = `<svg class="w-4 h-4 text-cyan-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>`;
-                    setTimeout(() => { copyButton.innerHTML = originalIcon; }, 2000);
-                }
+  <h3 id="current-day-title" style="margin-top:26px;font-size:19px"></h3>
+  <p id="current-day-subtitle" style="color:var(--muted-foreground);margin:2px 0 0;font-size:14px"></p>
 
-                const formatButton = target.closest('.format-btn');
-                if (formatButton) {
-                    const testerPanel = formatButton.closest('.tester-panel');
-                    const code = testerPanel.querySelector('.response-code');
-                    try {
-                        const parsed = JSON.parse(code.textContent);
-                        code.textContent = JSON.stringify(parsed, null, 2);
-                        Prism.highlightElement(code);
-                    } catch (error) {
-                        // ignore if not valid JSON
-                    }
-                }
-            });
-            
-            const backToTopBtn = document.getElementById('back-to-top');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 400) backToTopBtn.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
-                else backToTopBtn.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
-            });
-            backToTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-        });
-    </script>
+  <div class="cal-grid" id="skeleton-grid" aria-hidden="true"></div>
+  <div class="cal-grid hidden" id="drama-grid"></div>
+  <div class="card empty hidden" id="empty-state">
+    <i data-lucide="calendar-x-2"></i>
+    <p id="empty-message" style="margin:0">Nothing scheduled.</p>
+  </div>
+</section>
+
+<section id="setup">
+  <div class="section-head"><h2><i data-lucide="terminal"></i>Setup &amp; deployment</h2>
+  <p>Run it locally or deploy your own copy. Python 3.12, FastAPI, BeautifulSoup and curl_cffi under the hood.</p></div>
+  <div class="grid-2">
+    <div class="card pad">
+      <h3 style="margin-bottom:12px">Local development</h3>
+      <pre class="code">git clone https://github.com/B1PL0B/MyDramaList-Unofficial-API
+cd MyDramaList-Unofficial-API
+pip install -r requirements.txt
+uvicorn main:app --reload</pre>
+      <p style="color:var(--muted-foreground);font-size:14px;margin:12px 0 0">Then open <code>http://127.0.0.1:8000</code> — this page, served from <code>static/</code>. Set <code>MDL_API_KEY</code> in the environment to require an <code>x-api-key</code> header on <code>/api/*</code>.</p>
+    </div>
+    <div class="card pad">
+      <h3 style="margin-bottom:12px">Deploy on Vercel</h3>
+      <pre class="code"># vercel.json is included:
+# main.py  -> @vercel/python
+# static/** -> @vercel/static</pre>
+      <p style="color:var(--muted-foreground);font-size:14px;margin:12px 0 14px">Import the repository in Vercel and deploy — no build step. Responses carry <code>Cache-Control: s-maxage</code> with stale-while-revalidate, so the edge absorbs repeat traffic.</p>
+      <a class="btn btn-default btn-sm" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FB1PL0B%2FMyDramaList-Unofficial-API" target="_blank" rel="noopener"><i data-lucide="triangle"></i>Deploy with Vercel</a>
+    </div>
+  </div>
+  <div class="alert" style="margin-top:16px">
+    <i data-lucide="info" style="color:var(--brand)"></i>
+    <div style="font-size:14px"><strong>Unofficial project.</strong> Not affiliated with MyDramaList. Data is scraped from public pages and cached; please be considerate with request volume. Inspired by <a href="https://github.com/tbdsux/kuryana" target="_blank" rel="noopener">tbdsux/kuryana</a>.</div>
+  </div>
+</section>
+</main>
+</div>
+
+<footer>
+  <div class="footer-in">
+    <span class="logo-mark" style="width:26px;height:26px;border-radius:7px"><i data-lucide="clapperboard" style="width:15px;height:15px"></i></span>
+    <span>MyDramaList Unofficial API · Beta</span>
+    <span class="spacer"></span>
+    <a href="#endpoints">Endpoints</a><a href="#calendar">Calendar</a>
+    <a href="https://github.com/B1PL0B/MyDramaList-Unofficial-API" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://mydramalist.com" target="_blank" rel="noopener">MyDramaList</a>
+  </div>
+</footer>
+<button id="back-to-top" class="btn btn-outline btn-icon hidden" type="button" aria-label="Back to top"><i data-lucide="arrow-up"></i></button>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function icons(){if(window.lucide)lucide.createIcons();}
+function apiHeaders(){const k=sessionStorage.getItem('mdl_api_key');return k?{'x-api-key':k}:{};}
+
+/* theme */
+function syncThemeIcon(){const dark=document.documentElement.classList.contains('dark');
+  $('#icon-sun').classList.toggle('hidden',dark);$('#icon-moon').classList.toggle('hidden',!dark);}
+$('#theme-toggle').addEventListener('click',()=>{
+  const dark=!document.documentElement.classList.contains('dark');
+  document.documentElement.classList.toggle('dark',dark);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  try{localStorage.setItem('mdl_theme',dark?'dark':'light');}catch(e){}
+  syncThemeIcon();
+});
+syncThemeIcon();
+
+/* base url + api key */
+const baseUrl=window.location.origin;
+$('#base-url-display').value=baseUrl;
+$('#example-url').textContent=baseUrl+'/api/search/q/my%20demon';
+$('#copy-base').addEventListener('click',async e=>{
+  try{await navigator.clipboard.writeText(baseUrl);e.currentTarget.innerHTML='<i data-lucide="check"></i>Copied';icons();
+  setTimeout(()=>{e.currentTarget.innerHTML='<i data-lucide="copy"></i>Copy';icons();},1600);}catch(err){}
+});
+const keyInput=$('#api-key-input');
+keyInput.value=sessionStorage.getItem('mdl_api_key')||'';
+keyInput.addEventListener('input',()=>{
+  const v=keyInput.value.trim();
+  if(v)sessionStorage.setItem('mdl_api_key',v);else sessionStorage.removeItem('mdl_api_key');
+});
+
+/* ---------- endpoints: all 19, each with a live tester ---------- */
+const endpoints=[
+ {id:'search',title:'Search Dramas',path:'/api/search/q/{param}',description:'Search for dramas by title. Returns a list of matching titles.',param_placeholder:'my demon'},
+ {id:'details',title:'Get Drama Details',path:'/api/id/{param}',description:'Get detailed information for a specific drama using its slug.',param_placeholder:'746993-my-demon'},
+ {id:'recs',title:'Get Recommendations',path:'/api/id/{param}/recs',description:'Get drama recommendations for a specific drama using its slug.',param_placeholder:'21465-my-secret-romance'},
+ {id:'cast',title:'Get Cast & Crew',path:'/api/id/{param}/cast',description:'Get cast and crew information, grouped by their roles.',param_placeholder:'746993-my-demon'},
+ {id:'episodes',title:'Get Episodes',path:'/api/id/{param}/episodes',description:'Get episode list, including titles and air dates.',param_placeholder:'58651-run-on'},
+ {id:'episode_n',title:'Get Episode {N}',path:'/api/id/{param}/episodes/{n}',description:'Get full details for a single episode: description, cover image, rating, and air date. Provide slug and episode number.',param_placeholder:'58651-run-on',param2_placeholder:'1',has_two_params:true},
+ {id:'episodes_all',title:'Get All Episodes (Enriched)',path:'/api/id/{param}/episodes/all',description:'Get all episodes enriched with description and cover image by concurrently visiting each episode page.',param_placeholder:'58651-run-on'},
+ {id:'reviews',title:'Get Reviews',path:'/api/id/{param}/reviews',description:'Get user reviews for a specific drama.',param_placeholder:'746993-my-demon'},
+ {id:'people',title:'Get Person Details',path:'/api/people/{param}',description:'Get details for a specific person (actor, director, etc.).',param_placeholder:'14472-song-kang'},
+ {id:'seasonal',title:'Get Seasonal Dramas',path:'/api/seasonal/{param}',description:'Get top dramas for a specific year and quarter (1-4). Format: {year}/{quarter}.',param_placeholder:'2023/4'},
+ {id:'list',title:'Get Drama List',path:'/api/list/{param}',description:'Get items from a user-created public list by its ID.',param_placeholder:'19BvZ0eL'},
+ {id:'dramalist',title:'Get User Watchlist',path:'/api/dramalist/{param}',description:"Get the public watchlist for a specific user.",param_placeholder:'9324969'},
+ {id:'calendar',title:'Get Airing Calendar',path:'/api/calendar',description:'Get currently airing dramas grouped by day of the week (Monday–Sunday), with the date for each day.',param_placeholder:''},
+ {id:'people_search',title:'Search People',path:'/api/search/people/{param}',description:'Search actors, directors and other people by name.',param_placeholder:'song kang'},
+ {id:'people_photos',title:'Get Person Photos',path:'/api/people/{param}/photos',description:"Full-size photos from a person's gallery (limit query param, max 60).",param_placeholder:'14472-song-kang'},
+ {id:'top_airing',title:'Top Airing Shows',path:'/api/top-airing',description:'Currently top airing shows from the MyDramaList homepage, with rating and watcher counts.',param_placeholder:''},
+ {id:'birthdays',title:"Today's Birthdays",path:'/api/birthdays',description:'People celebrating a birthday today, from the MyDramaList homepage.',param_placeholder:''},
+ {id:'news',title:'Latest News',path:'/api/news',description:'Latest MyDramaList news and editorial articles.',param_placeholder:''},
+ {id:'health',title:'Health Check',path:'/api/health',description:'A simple health check endpoint to verify API status.',param_placeholder:''},
+];
+
+function buildUrl(ep){
+  let p=ep.path;
+  if(p.includes('{param}')){
+    const v=($('#input-'+ep.id).value||ep.param_placeholder||'').trim();
+    p=p.replace('{param}',v.split('/').map(encodeURIComponent).join('/'));
+  }
+  if(ep.has_two_params){
+    const v2=($('#input2-'+ep.id).value||ep.param2_placeholder||'1').trim();
+    p=p.replace('{n}',encodeURIComponent(v2));
+  }
+  return baseUrl+p;
+}
+
+$('#api-endpoints').innerHTML=endpoints.map(ep=>`
+<article class="card endpoint" id="endpoint-${ep.id}">
+  <button class="endpoint-head" type="button" aria-expanded="false" data-toggle="${ep.id}">
+    <span class="badge method">GET</span>
+    <span style="flex:1;min-width:0">
+      <span class="endpoint-title">${escapeHtml(ep.title)}</span><br>
+      <span class="endpoint-path">${escapeHtml(ep.path)}</span>
+    </span>
+    <i data-lucide="chevron-down" class="chev"></i>
+  </button>
+  <div class="endpoint-body" id="tester-${ep.id}">
+    <p class="endpoint-desc" style="margin:0">${escapeHtml(ep.description)}</p>
+    <div class="tester-row">
+      ${ep.path.includes('{param}')?`<input class="input mono" id="input-${ep.id}" placeholder="${escapeHtml(ep.param_placeholder)}" aria-label="Parameter for ${escapeHtml(ep.title)}">`:''}
+      ${ep.has_two_params?`<input class="input mono" id="input2-${ep.id}" placeholder="${escapeHtml(ep.param2_placeholder)}" style="flex:0 1 120px" aria-label="Episode number">`:''}
+      <button class="btn btn-default" type="button" data-send="${ep.id}"><i data-lucide="play"></i>Send request</button>
+      <button class="btn btn-outline" type="button" data-copy="${ep.id}"><i data-lucide="link"></i>Copy URL</button>
+    </div>
+    <div class="resp-meta hidden" id="meta-${ep.id}"></div>
+    <pre class="code resp-pre hidden" id="response-${ep.id}" aria-live="polite"></pre>
+  </div>
+</article>`).join('');
+
+$('#side-endpoints').innerHTML=endpoints.map(ep=>
+ `<a class="side-link" href="#endpoint-${ep.id}" data-open="${ep.id}"><i data-lucide="chevron-right"></i>${escapeHtml(ep.title)}</a>`).join('');
+
+function openEndpoint(id,scroll){
+  const el=$('#endpoint-'+id);if(!el)return;
+  el.classList.add('open');
+  el.querySelector('[data-toggle]').setAttribute('aria-expanded','true');
+  if(scroll)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$$('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{
+  const el=$('#endpoint-'+b.dataset.toggle),open=el.classList.toggle('open');
+  b.setAttribute('aria-expanded',String(open));
+}));
+$$('[data-open]').forEach(a=>a.addEventListener('click',()=>openEndpoint(a.dataset.open,false)));
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const ep=endpoints.find(e=>e.id===b.dataset.copy);
+  try{await navigator.clipboard.writeText(buildUrl(ep));
+    b.innerHTML='<i data-lucide="check"></i>Copied';icons();
+    setTimeout(()=>{b.innerHTML='<i data-lucide="link"></i>Copy URL';icons();},1600);}catch(e){}
+}));
+$$('[data-send]').forEach(b=>b.addEventListener('click',async()=>{
+  const ep=endpoints.find(e=>e.id===b.dataset.send);
+  const meta=$('#meta-'+ep.id),pre=$('#response-'+ep.id),url=buildUrl(ep);
+  b.disabled=true;b.innerHTML='<i data-lucide="loader-circle"></i>Sending…';icons();
+  meta.classList.remove('hidden');pre.classList.remove('hidden');
+  meta.innerHTML=`<span class="badge mono">${escapeHtml(url)}</span>`;
+  pre.textContent='Loading…';
+  const t0=performance.now();
+  try{
+    const res=await fetch(url,{headers:apiHeaders()});
+    const text=await res.text();
+    const ms=Math.round(performance.now()-t0);
+    let pretty=text;try{pretty=JSON.stringify(JSON.parse(text),null,2);}catch(e){}
+    const kb=(new Blob([text]).size/1024).toFixed(1);
+    meta.innerHTML=`<span class="badge mono">${escapeHtml(url)}</span>
+      <span class="badge ${res.ok?'status-ok':'status-err'}">${res.status} ${escapeHtml(res.statusText)}</span>
+      <span class="badge badge-secondary"><i data-lucide="timer"></i>${ms} ms</span>
+      <span class="badge badge-secondary"><i data-lucide="file-json"></i>${kb} KB</span>`;
+    pre.textContent=pretty;
+  }catch(err){
+    meta.innerHTML=`<span class="badge mono">${escapeHtml(url)}</span><span class="badge status-err">Request failed</span>`;
+    pre.textContent=String(err&&err.message||err);
+  }finally{
+    b.disabled=false;b.innerHTML='<i data-lucide="play"></i>Send request';icons();
+  }
+}));
+</script>
+<script>
+/* ---------- airing calendar ---------- */
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+let calendarData=null;
+let currentDay=new Date().toLocaleDateString('en-US',{weekday:'long'});
+if(!DAYS.includes(currentDay))currentDay='Monday';
+const activeFilters={countries:[],types:[]};
+const COUNTRIES=['Japan','South Korea','China','Hong Kong','Taiwan','Thailand','Philippines','Singapore'];
+const TYPES=['Movie','Drama','TV Show','Special'];
+const COUNTRY_KEYWORDS={
+ 'Japan':['japan','japanese','tokyo','asia/tokyo'],
+ 'South Korea':['korea','korean','seoul','asia/seoul'],
+ 'China':['china','chinese','shanghai','asia/shanghai','mainland','beijing'],
+ 'Hong Kong':['hong kong','hong_kong','asia/hong_kong'],
+ 'Taiwan':['taiwan','taipei','asia/taipei'],
+ 'Thailand':['thailand','thai','bangkok','asia/bangkok'],
+ 'Philippines':['philippines','filipino','manila','asia/manila'],
+ 'Singapore':['singapore','asia/singapore']};
+function detectCountry(d){const h=((d.network||'')+' '+(d.country||'')).toLowerCase();
+  for(const[c,kws]of Object.entries(COUNTRY_KEYWORDS))if(kws.some(k=>h.includes(k)))return c;
+  return'Other';}
+function detectType(d){
+  if(d.type)return d.type; if(d.content_type)return d.content_type;
+  const raw=((d.title||'')+' '+(d.episode||'')).toLowerCase();
+  if(raw.includes('movie'))return'Movie';
+  if(raw.includes('special'))return'Special';
+  if(raw.includes('tv show')||raw.includes('variety'))return'TV Show';
+  return'Drama';}
+function upgradeImageUrl(url){if(!url)return'';
+  return url.replace(/_4t\.jpg/,'_4f.jpg').replace(/_4s\.jpg/,'_4f.jpg')
+            .replace(/_3t\.jpg/,'_3f.jpg').replace(/_3s\.jpg/,'_3f.jpg');}
+function weekDates(){
+  const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);
+  mon.setDate(now.getDate()-dow);
+  const out={};
+  DAYS.forEach((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);
+    out[d]=dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});});
+  return out;}
+const WEEK=weekDates();
+
+function renderTabs(){
+  $('#day-tabs').innerHTML=DAYS.map(d=>
+   `<button class="tab" role="tab" type="button" data-day="${d}" aria-selected="${d===currentDay}">${d.slice(0,3)}</button>`).join('');
+  $$('#day-tabs .tab').forEach(t=>t.addEventListener('click',()=>{
+    currentDay=t.dataset.day;renderTabs();updateDayHeader();renderGrid();}));
+}
+function renderChips(){
+  const mk=(list,key)=>list.map(v=>
+   `<button class="chip" type="button" data-filter="${key}" data-value="${escapeHtml(v)}" aria-pressed="${activeFilters[key].includes(v)}">${escapeHtml(v)}</button>`).join('');
+  $('#country-chips').innerHTML=
+   `<button class="chip" type="button" data-clear="countries" aria-pressed="${!activeFilters.countries.length}">All</button>`+mk(COUNTRIES,'countries');
+  $('#type-chips').innerHTML=
+   `<button class="chip" type="button" data-clear="types" aria-pressed="${!activeFilters.types.length}">All</button>`+mk(TYPES,'types');
+  $$('[data-filter]').forEach(c=>c.addEventListener('click',()=>{
+    const arr=activeFilters[c.dataset.filter],v=c.dataset.value,i=arr.indexOf(v);
+    if(i>=0)arr.splice(i,1);else arr.push(v);
+    renderChips();renderGrid();}));
+  $$('[data-clear]').forEach(c=>c.addEventListener('click',()=>{
+    activeFilters[c.dataset.clear]=[];renderChips();renderGrid();}));
+}
+function filterDramas(list){
+  return list.filter(d=>
+   (!activeFilters.countries.length||activeFilters.countries.includes(detectCountry(d)))&&
+   (!activeFilters.types.length||activeFilters.types.includes(detectType(d))));}
+function updateDayHeader(){
+  $('#current-day-title').textContent=currentDay;
+  const n=calendarData&&calendarData.days&&calendarData.days[currentDay]
+    ?filterDramas(calendarData.days[currentDay]).length:0;
+  $('#current-day-subtitle').textContent=`${WEEK[currentDay]} · ${n} title${n===1?'':'s'}`;
+}
+function renderGrid(){
+  const grid=$('#drama-grid'),empty=$('#empty-state');
+  $('#skeleton-grid').classList.add('hidden');
+  updateDayHeader();
+  const all=calendarData&&calendarData.days?calendarData.days[currentDay]:null;
+  if(!all){grid.classList.add('hidden');empty.classList.remove('hidden');
+    $('#empty-message').textContent=`No data available for ${currentDay}.`;icons();return;}
+  const dramas=filterDramas(all);
+  if(!dramas.length){grid.classList.add('hidden');empty.classList.remove('hidden');
+    const f=activeFilters.countries.length||activeFilters.types.length;
+    $('#empty-message').textContent=f?`No dramas match the current filters for ${currentDay}.`:`No dramas scheduled for ${currentDay}.`;
+    icons();return;}
+  empty.classList.add('hidden');grid.classList.remove('hidden');
+  grid.innerHTML=dramas.map(d=>`
+   <a class="card drama" href="${escapeHtml(d.url||'#')}" target="_blank" rel="noopener noreferrer">
+     <div class="poster">
+       ${d.image?`<img src="${escapeHtml(upgradeImageUrl(d.image))}" alt="${escapeHtml(d.title)}" loading="lazy">`
+                :`<div class="noimg"><i data-lucide="image-off"></i></div>`}
+       ${d.air_time?`<span class="badge air"><i data-lucide="clock"></i>${escapeHtml(d.air_time)}</span>`:''}
+       ${d.rating?`<span class="badge rate"><i data-lucide="star"></i>${escapeHtml(d.rating)}</span>`:''}
+     </div>
+     <div class="drama-body">
+       <span class="drama-title">${escapeHtml(d.title)}</span>
+       ${d.episode?`<span class="drama-meta"><i data-lucide="play-circle"></i>${escapeHtml(d.episode)}</span>`:''}
+       ${d.network?`<span class="drama-meta"><i data-lucide="tv"></i>${escapeHtml(d.network)}</span>`:''}
+       <span class="drama-meta"><i data-lucide="globe-2"></i>${escapeHtml(detectCountry(d))} · ${escapeHtml(detectType(d))}</span>
+     </div>
+   </a>`).join('');
+  icons();
+}
+function skeletons(){
+  $('#skeleton-grid').classList.remove('hidden');
+  $('#drama-grid').classList.add('hidden');$('#empty-state').classList.add('hidden');
+  $('#skeleton-grid').innerHTML=Array.from({length:12},()=>
+   `<div><div class="skeleton" style="aspect-ratio:2/3"></div>
+    <div class="skeleton" style="height:14px;margin-top:10px"></div>
+    <div class="skeleton" style="height:12px;margin-top:6px;width:60%"></div></div>`).join('');
+}
+function cacheBadge(html){const b=$('#cache-badge');b.classList.remove('hidden');b.innerHTML=html;icons();}
+async function fetchCalendar(force){
+  skeletons();renderTabs();renderChips();updateDayHeader();
+  $('#error-banner').classList.add('hidden');
+  try{
+    const TTL=60*60*1000;
+    const cached=sessionStorage.getItem('mdl_calendar');
+    const cachedTime=sessionStorage.getItem('mdl_calendar_time');
+    let data;
+    if(!force&&cached&&cachedTime&&(Date.now()-parseInt(cachedTime))<TTL){
+      data=JSON.parse(cached);
+      const ageMins=Math.floor((Date.now()-parseInt(cachedTime))/60000);
+      cacheBadge(`<i data-lucide="database"></i>Cached (${ageMins}m ago)`);
+    }else{
+      const res=await fetch('/api/calendar',{headers:apiHeaders()});
+      if(!res.ok)throw new Error('API responded '+res.status);
+      data=await res.json();
+      if(data.error)throw new Error(data.description||'API error');
+      sessionStorage.setItem('mdl_calendar',JSON.stringify(data));
+      sessionStorage.setItem('mdl_calendar_time',Date.now().toString());
+      const st=res.headers.get('X-Cache'),age=res.headers.get('X-Cache-Age');
+      if(st==='HIT'){
+        const ageMins=Math.floor(parseInt((age||'0').replace('s',''))/60);
+        cacheBadge(`<i data-lucide="database"></i>Cached (${ageMins}m ago)`);
+      }else cacheBadge(`<i data-lucide="zap"></i>Live data`);
+    }
+    calendarData=data;
+    const total=data.total??Object.values(data.days||{}).reduce((a,v)=>a+v.length,0);
+    $('#total-badge').innerHTML=`<i data-lucide="tv"></i>${escapeHtml(total)} airing this week`;
+    renderGrid();
+  }catch(err){
+    $('#skeleton-grid').classList.add('hidden');
+    $('#error-text').textContent=String(err&&err.message||err)+' — try Refresh.';
+    $('#error-banner').classList.remove('hidden');
+    $('#total-badge').innerHTML='<i data-lucide="tv"></i>Calendar unavailable';
+    icons();
+  }
+}
+$('#cal-refresh').addEventListener('click',()=>{
+  sessionStorage.removeItem('mdl_calendar');sessionStorage.removeItem('mdl_calendar_time');
+  fetchCalendar(true);});
+fetchCalendar(false);
+
+/* back to top + deep link */
+const btt=$('#back-to-top');
+addEventListener('scroll',()=>btt.classList.toggle('hidden',scrollY<600),{passive:true});
+btt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+if(location.hash.startsWith('#endpoint-'))openEndpoint(location.hash.slice(10),true);
+icons();
+</script>
 </body>
 </html>
